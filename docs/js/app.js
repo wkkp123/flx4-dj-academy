@@ -149,7 +149,9 @@ async function checkServerCapabilities() {
   const chip = document.getElementById('ytdlp-status');
   try {
     const res = await fetch('/api/capabilities');
+    if (!res.ok) throw new Error('static');
     const data = await res.json();
+    state.hasLocalBackend = true;
     if (data.ytDlpAvailable) {
       chip.textContent = '✅ 유튜브/링크 추출 활성';
       chip.className = 'status-chip ok';
@@ -159,7 +161,9 @@ async function checkServerCapabilities() {
       chip.title = `터미널에서 '${data.installCommand}' 실행 시 유튜브/사운드클라우드 링크 자동 지원`;
     }
   } catch {
-    chip.textContent = '로컬 파일 모드';
+    state.hasLocalBackend = false;
+    chip.textContent = '🌐 웹 공개 모드 (로컬 파일 · 직접 오디오 링크 지원)';
+    chip.className = 'status-chip ok';
   }
 }
 
@@ -197,27 +201,49 @@ async function importFromUrl(url) {
   showImportFeedback('⏳ 링크에서 오디오를 가져오고 BPM·파형·키를 자동 분석하는 중...');
 
   try {
-    const res = await fetch('/api/import-url', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: trimmed }),
-    });
-    const data = await res.json();
-    if (!res.ok || !data.ok) {
-      showImportFeedback(data.error || '링크를 가져오지 못했습니다.', true);
-      return;
+    let arrayBuf;
+    let title = 'Web Track';
+    let artist = 'Web Import';
+
+    if (state.hasLocalBackend) {
+      const res = await fetch('/api/import-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: trimmed }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showImportFeedback(data.error || '링크를 가져오지 못했습니다.', true);
+        return;
+      }
+      const audioRes = await fetch(data.track.audioUrl);
+      arrayBuf = await audioRes.arrayBuffer();
+      title = data.track.title;
+      artist = data.track.artist || 'Web Import';
+    } else {
+      // Static web hosting (GitHub Pages): attempt direct CORS audio fetch
+      const directRes = await fetch(trimmed);
+      if (!directRes.ok) throw new Error('이 링크는 브라우저에서 직접 불러올 수 없습니다.');
+      const ctype = directRes.headers.get('content-type') || '';
+      if (!ctype.includes('audio') && !/\.(mp3|wav|m4a|ogg|flac)(\?|$)/i.test(trimmed)) {
+        throw new Error('웹 공개 모드에서는 MP3/WAV 직접 링크나 내 기기의 음원 파일(드래그 앤 드롭)을 사용해 주세요!');
+      }
+      arrayBuf = await directRes.arrayBuffer();
+      try {
+        const u = new URL(trimmed);
+        title = decodeURIComponent(u.pathname.split('/').pop() || 'Web Track').replace(/\.[^/.]+$/, '');
+        artist = u.hostname.replace('www.', '');
+      } catch {}
     }
 
-    const audioRes = await fetch(data.track.audioUrl);
-    const arrayBuf = await audioRes.arrayBuffer();
     const ctx = engine.init();
     const audioBuffer = await ctx.decodeAudioData(arrayBuf);
     const analysis = analyzeAudioBuffer(audioBuffer);
 
     const newTrack = {
       id: `url-${Date.now()}`,
-      title: data.track.title,
-      artist: data.track.artist || 'Web Import',
+      title,
+      artist,
       buffer: audioBuffer,
       hotCues: new Array(8).fill(null),
       ...analysis,
@@ -228,7 +254,7 @@ async function importFromUrl(url) {
     showImportFeedback(`✅ 분석 완료! "${newTrack.title}" (${newTrack.bpm} BPM · ${newTrack.camelot} · ${newTrack.mood}) — 라이브러리에서 LOAD 1/2로 올려보세요!`);
     setTimeout(hideImportFeedback, 7000);
   } catch (err) {
-    showImportFeedback(`오디오 디코딩/분석 오류: ${err.message}`, true);
+    showImportFeedback(`불러오기 안내: ${err.message} (내 컴퓨터/아이패드의 MP3·WAV 파일은 📂 로컬 음원 추가 또는 드래그 앤 드롭으로 바로 사용할 수 있어요!)`, true);
   }
 }
 
