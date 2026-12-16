@@ -32,7 +32,7 @@
         <span>🎓 DJ 코치 모드 ON</span>
       </button>
       <button id="btn-lessons" class="pill-btn accent">
-        <span>📘 레슨 커리큘럼 (0/15)</span>
+        <span>📘 레슨 커리큘럼 (0/20)</span>
       </button>
       <button id="btn-midi" class="pill-btn">
         <span>🎹 MIDI 연결</span>
@@ -455,14 +455,15 @@
   <div id="lessons-modal" class="modal hidden">
     <div class="modal-card lessons-modal-card">
       <div class="modal-header">
-        <h2>🎓 월드클래스 DJ 마스터 커리큘럼 (초급 · 중급 · 고급 15강)</h2>
+        <h2>🎓 월드클래스 DJ 마스터 커리큘럼 (초급 · 중급 · 고급 · K-POP 20강)</h2>
         <button class="close-modal" data-close="lessons-modal">✕</button>
       </div>
-      <p class="modal-sub">제자를 헤드라이너까지 키우는 실전 3단계 코스야! 강의를 고르면 지금 눌러야 할 정확한 버튼 옆에 말풍선이 딱 붙어서 실시간으로 코칭해 줄게.</p>
+      <p class="modal-sub">제자를 헤드라이너까지 키우는 실전 4단계 코스야! 강의를 고르면 지금 눌러야 할 정확한 버튼 옆에 말풍선이 딱 붙어서 실시간으로 코칭해 줄게.</p>
       <div class="lesson-tier-tabs" id="lesson-tier-tabs">
         <button class="tier-tab active" data-tier="beginner">🟢 초급 <span id="tier-count-beginner">0/5</span></button>
         <button class="tier-tab" data-tier="intermediate">🟡 중급 <span id="tier-count-intermediate">0/5</span></button>
         <button class="tier-tab" data-tier="advanced">🔴 고급 <span id="tier-count-advanced">0/5</span></button>
+        <button class="tier-tab kpop-tab" data-tier="kpop">💜 K-POP <span id="tier-count-kpop">0/5</span></button>
       </div>
       <div id="lessons-list" class="lessons-list"></div>
     </div>

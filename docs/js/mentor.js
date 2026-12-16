@@ -165,6 +165,7 @@ export const LESSON_TIERS = {
   beginner: { label: '초급 (입문 기본기)', badge: 'BEGINNER', icon: '🟢' },
   intermediate: { label: '중급 (클럽 실전 믹싱)', badge: 'INTERMEDIATE', icon: '🟡' },
   advanced: { label: '고급 (헤드라이너 퍼포먼스)', badge: 'ADVANCED', icon: '🔴' },
+  kpop: { label: 'K-POP 믹싱 스페셜', badge: 'K-POP PRO', icon: '💜' },
 };
 
 /**
@@ -529,6 +530,154 @@ export const ACADEMY_LESSONS = [
         bubbleTitle: '2단계: RISER / AIRHORN 발사!',
         bubbleText: '[RISER] (또는 [AIRHORN]) 패드를 눌러 피날레를 장식해 봐!',
         done: (s) => s.actions.samplerTriggered,
+      },
+    ],
+  },
+
+  // ==================== K-POP MIXING SPECIAL (K-POP 1~5강) ====================
+  {
+    id: 'kpop-1',
+    tier: 'kpop',
+    num: 1,
+    title: 'K-POP 1강. 짧은 인트로 극복 — 4-Beat 루프 믹스인',
+    coachIntro: 'K-POP은 EDM과 달리 인트로가 4~8마디로 엄청 짧아! 바로 노래가 나오기 전에 4박 루프를 걸어서 믹싱할 시간을 벌어두고, 다음 곡과 딱 맞게 푸는 게 K-POP DJ의 1번 필수기야.',
+    completeMsg: '완벽해! K-POP 인트로에 4박 루프를 걸어두면 어떤 짧은 노래도 여유롭게 비트매칭하고 믹싱할 수 있어!',
+    steps: [
+      {
+        selector: '.load-btn.d1[data-load-id="demo-kpop-pink"]',
+        bubbleTitle: '1단계: K-POP 트랙 Deck 1 로드',
+        bubbleText: '라이브러리에서 [Pink Horizon (K-POP)]의 [LOAD 1] 버튼을 눌러 올려봐!',
+        done: (s) => s.deck1Track?.id?.startsWith('demo-kpop-'),
+      },
+      {
+        selector: '#play-1',
+        bubbleTitle: '2단계: K-POP 트랙 재생',
+        bubbleText: 'Deck 1의 PLAY 버튼을 눌러 K-POP 저지 클럽 바운스를 재생해 봐!',
+        done: (s) => s.deck1Track?.id?.startsWith('demo-kpop-') && s.deck1Playing,
+      },
+      {
+        selector: '[data-action="loop"][data-deck="1"]',
+        bubbleTitle: '3단계: 4 BEAT 루프로 인트로 연장',
+        bubbleText: '[4 BEAT] 버튼을 눌러 짧은 인트로를 무한 반복 구간으로 만들어 봐!',
+        done: (s) => s.actions.loopStarted1,
+      },
+      {
+        selector: '[data-action="loop-exit"][data-deck="1"]',
+        bubbleTitle: '4단계: EXIT으로 본곡 진입!',
+        bubbleText: '준비됐으면 [EXIT]을 눌러 루프를 풀고 1절로 자연스럽게 진입해 봐!',
+        done: (s) => s.actions.loopStarted1 && !s.deck1LoopActive,
+      },
+    ],
+  },
+  {
+    id: 'kpop-2',
+    tier: 'kpop',
+    num: 2,
+    title: 'K-POP 2강. 보컬 충돌 방지 — MID EQ 보컬 스왑',
+    coachIntro: 'K-POP 믹싱에서 제일 중요한 법칙: "두 가수의 목소리가 겹치면 절대 안 돼!" 들어오는 곡(Deck 2)의 MID(보컬 대역)를 깎아두고, 마디 끝에서 Deck 1과 MID를 맞바꾸는 프로 기술이야.',
+    completeMsg: '와, 진짜 홍대·이태원 클럽 K-POP DJ 같은 깔끔함이야! LOW로 베이스를, MID로 보컬을 정리하면 두 곡이 겹쳐도 전혀 시끄럽지 않아.',
+    steps: [
+      {
+        selector: '.load-btn.d2[data-load-id="demo-kpop-starlight"]',
+        bubbleTitle: '1단계: 두 번째 K-POP 곡 로드',
+        bubbleText: '하모닉 호환 곡 [Starlight Pop (K-POP)]의 [LOAD 2] 버튼을 눌러 올려줘!',
+        done: (s) => s.deck2Track?.id?.startsWith('demo-kpop-'),
+      },
+      {
+        selector: '.knob-wrap[data-deck="2"][data-param="eq-mid"]',
+        bubbleTitle: '2단계: CH 2 MID(보컬) 미리 깎아두기',
+        bubbleText: 'CH 2의 MID 노브를 아래로 드래그해 왼쪽(-50% 이하)으로 깎아 보컬 충돌을 막아줘!',
+        done: (s) => s.actions.kpopMidPrepared,
+      },
+      {
+        selector: '.knob-wrap[data-deck="1"][data-param="eq-mid"]',
+        bubbleTitle: '3단계: 보컬 스왑! (CH 1 MID 빼고 CH 2 MID 복구)',
+        bubbleText: '이제 CH 1 MID를 왼쪽으로 빼고, CH 2 MID를 더블클릭해 12시로 올려 보컬을 교체해 봐!',
+        done: (s) => s.actions.kpopMidPrepared && s.deck1EqMid <= -0.4 && s.deck2EqMid >= -0.15,
+      },
+    ],
+  },
+  {
+    id: 'kpop-3',
+    tier: 'kpop',
+    num: 3,
+    title: 'K-POP 3강. 후렴구 Hot Cue 퀵 믹싱 (떼창 점프)',
+    coachIntro: 'K-POP 파티에서는 2절 끝까지 다 틀지 않아! 가장 신나는 후렴(드롭) 지점에 Hot Cue를 찍어두고, 타이밍에 맞춰 즉시 점프해서 떼창을 연달아 터뜨리는 게 핵심이야.',
+    completeMsg: '최고야! 이렇게 1절 → 후렴 → 바로 다음 K-POP 후렴으로 이어가는 "퀵 믹싱(Quick Mixing)"을 쓰면 파티 텐션이 단 1초도 안 떨어져!',
+    steps: [
+      {
+        selector: '.pad-mode-btn[data-deck="1"][data-mode="hotcue"]',
+        bubbleTitle: '1단계: HOT CUE 모드 확인',
+        bubbleText: 'Deck 1 퍼포먼스 패드가 [HOT CUE] 모드인지 확인해 줘.',
+        done: (s) => s.padMode1 === 'hotcue',
+      },
+      {
+        selector: '#pads-1 .perf-pad[data-index="0"]',
+        bubbleTitle: '2단계: 후렴 포인트 CUE 1 저장 & 점프',
+        bubbleText: '원하는 후렴 지점에서 패드 1번을 눌러 저장하고, 다시 눌러 즉시 점프해 봐!',
+        done: (s) => s.actions.hotCueJumped,
+      },
+    ],
+  },
+  {
+    id: 'kpop-4',
+    tier: 'kpop',
+    num: 4,
+    title: 'K-POP 4강. 급격한 BPM 점프 (128 → 118 Smart Fader)',
+    coachIntro: 'K-POP은 128 BPM 걸크러쉬 댄스에서 118 BPM 레트로 신스팝으로 템포가 훅 바뀔 때가 많아! 이럴 때 DDJ-FLX4의 Smart Fader를 쓰면 어색함 없이 스무스하게 BPM이 넘어가.',
+    completeMsg: '들었지?! 10 BPM이나 차이 나는 K-POP 두 곡이 물 흐르듯 넘어갔어! Smart Fader는 장르와 템포가 다양한 K-POP 세트에서 진짜 사기급 무기야.',
+    steps: [
+      {
+        selector: '.load-btn.d2[data-load-id="demo-kpop-gangnam"]',
+        bubbleTitle: '1단계: 118 BPM K-POP 신스팝 로드',
+        bubbleText: '라이브러리에서 [Midnight Gangnam (118 BPM)]의 [LOAD 2] 버튼을 눌러줘!',
+        done: (s) => s.deck2Track?.id === 'demo-kpop-gangnam',
+      },
+      {
+        selector: '#btn-smart-fader',
+        bubbleTitle: '2단계: SMART FADER 켜기',
+        bubbleText: '중앙 믹서의 [SMART FADER] 버튼을 눌러 자동 BPM 전환을 켜줘!',
+        done: (s) => s.smartFader,
+      },
+      {
+        selector: '#crossfader',
+        bubbleTitle: '3단계: 크로스페이더로 128→118 BPM 점프!',
+        bubbleText: 'Deck 2를 재생한 뒤 크로스페이더를 오른쪽(+0.6 이상)으로 천천히 넘겨봐!',
+        done: (s) => s.smartFader && s.crossfader >= 0.6,
+      },
+    ],
+  },
+  {
+    id: 'kpop-5',
+    tier: 'kpop',
+    num: 5,
+    title: 'K-POP 5강. 떼창 드롭 피날레 (Smart CFX + Sampler)',
+    coachIntro: 'K-POP 클럽 마스터 졸업 무대! [Seoul Fire]의 폭발적인 후렴 직전 Smart CFX로 텐션을 쫙 끌어올렸다가, 12시로 탁 풀면서 샘플러 효과음으로 무대를 완성해 보자!',
+    completeMsg: '💜 K-POP DJ 마스터 과정 완전 졸업! 이제 어떤 K-POP 음원(로컬 MP3나 링크)을 넣어도 홍대·이태원 클럽 메인 DJ처럼 완벽하게 믹싱할 수 있어!',
+    steps: [
+      {
+        selector: '#btn-smart-cfx',
+        bubbleTitle: '1단계: SMART CFX 켜기',
+        bubbleText: '믹서 상단의 [SMART CFX] 버튼을 켜줘!',
+        done: (s) => s.smartCfx,
+      },
+      {
+        selector: '.knob-wrap[data-deck="1"][data-param="cfx"]',
+        bubbleTitle: '2단계: CFX로 후렴 직전 텐션 업!',
+        bubbleText: 'CH 1의 CFX 노브를 오른쪽(+40% 이상)으로 돌려 필터+에코 빌드업을 걸어봐!',
+        done: (s) => s.actions.cfxBuildDone,
+      },
+      {
+        selector: '.pad-mode-btn[data-deck="1"][data-mode="sampler"]',
+        bubbleTitle: '3단계: SAMPLER 탭 열기',
+        bubbleText: 'Deck 1 패드 바에서 [SAMPLER] 탭을 클릭해 줘!',
+        done: (s) => s.actions.cfxBuildDone && s.padMode1 === 'sampler',
+      },
+      {
+        selector: '#pads-1 .perf-pad[data-index="0"]',
+        bubbleTitle: '4단계: AIRHORN / RISER로 드롭 폭발!',
+        bubbleText: 'CFX를 12시로 풀고 [AIRHORN] (또는 아무 샘플러 패드)을 눌러 피날레를 터뜨려 봐!',
+        done: (s) => s.actions.cfxBuildDone && s.actions.samplerTriggered,
       },
     ],
   },

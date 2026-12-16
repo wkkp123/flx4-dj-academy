@@ -1107,9 +1107,14 @@ body {
 
 .lesson-tier-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
   margin-bottom: 12px;
+}
+.tier-tab.kpop-tab.active {
+  background: rgba(168, 85, 247, 0.22);
+  border-color: #c084fc;
+  color: #ffffff;
 }
 .tier-tab {
   display: flex;

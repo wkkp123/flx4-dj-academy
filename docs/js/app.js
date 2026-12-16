@@ -27,6 +27,7 @@ const state = {
   lessonActions: {
     cuePressed1: false,
     bassSwapPrepared: false,
+    kpopMidPrepared: false,
     cfxBuildDone: false,
     loopStarted1: false,
     loopHalved1: false,
@@ -44,6 +45,7 @@ function resetLessonActions() {
   state.lessonActions = {
     cuePressed1: false,
     bassSwapPrepared: false,
+    kpopMidPrepared: false,
     cfxBuildDone: false,
     loopStarted1: false,
     loopHalved1: false,
@@ -1280,6 +1282,9 @@ function checkActiveLesson() {
   if (!engine.smartFader && Math.abs(engine.crossfader) <= 0.35 && (d2?.eqLow ?? 0) <= -0.6) {
     state.lessonActions.bassSwapPrepared = true;
   }
+  if ((d2?.eqMid ?? 0) <= -0.5) {
+    state.lessonActions.kpopMidPrepared = true;
+  }
   if (engine.smartCfx && (d1?.cfxValue ?? 0) >= 0.4) {
     state.lessonActions.cfxBuildDone = true;
   }
@@ -1288,6 +1293,7 @@ function checkActiveLesson() {
     deck1Track: d1?.track,
     deck1Playing: Boolean(d1?.isPlaying),
     deck1EqLow: d1?.eqLow ?? 0,
+    deck1EqMid: d1?.eqMid ?? 0,
     deck1Cfx: d1?.cfxValue ?? 0,
     deck1Fader: d1?.fader ?? 0.85,
     deck1LoopActive: Boolean(d1?.loopActive),
@@ -1295,6 +1301,7 @@ function checkActiveLesson() {
     deck2Playing: Boolean(d2?.isPlaying),
     deck2Sync: Boolean(d2?.syncEnabled),
     deck2EqLow: d2?.eqLow ?? 0,
+    deck2EqMid: d2?.eqMid ?? 0,
     deck2Cfx: d2?.cfxValue ?? 0,
     deck2TempoPct: d2?.tempoPercent ?? 0,
     smartFader: engine.smartFader,
@@ -1343,7 +1350,7 @@ function updateLessonsUI() {
     `<span>📘 레슨 커리큘럼 (${state.completedLessons.size}/${ACADEMY_LESSONS.length})</span>`;
 
   // Per-tier counts
-  ['beginner', 'intermediate', 'advanced'].forEach((tier) => {
+  ['beginner', 'intermediate', 'advanced', 'kpop'].forEach((tier) => {
     const tierLessons = ACADEMY_LESSONS.filter((l) => l.tier === tier);
     const doneCount = tierLessons.filter((l) => state.completedLessons.has(l.id)).length;
     const countEl = document.getElementById(`tier-count-${tier}`);

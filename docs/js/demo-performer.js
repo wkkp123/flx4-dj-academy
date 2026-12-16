@@ -438,6 +438,133 @@ export class ProDemoPerformer {
           await this.wait(1400, token);
           break;
         }
+
+        // ==================== K-POP MIXING SPECIAL ====================
+        case 'kpop-1': {
+          this.narrate('🎬 K-POP 프로 시연 (짧은 인트로 루프): Pink Horizon을 올리고 4박 루프로 인트로 시간을 벌어볼게!');
+          this.hooks.loadTrackToDeck('demo-kpop-pink', 1);
+          setCrossfaderUI(-1);
+          setFaderUI(1, 0.88);
+          engine.decks[1].seek(0);
+          engine.decks[1].play();
+          await this.wait(1000, token);
+
+          this.flashElement('[data-action="loop"][data-deck="1"]', 1400);
+          engine.decks[1].setBeatLoop(4);
+          renderPerformancePads(1);
+          this.narrate('🎬 4 BEAT 루프 ON! 이제 짧은 K-POP 인트로도 무한정 여유가 생겼어!');
+          await this.wait(2600, token);
+
+          this.narrate('🎬 박자 맞았으니 EXIT으로 루프 탈출 → 본곡 진입!');
+          this.flashElement('[data-action="loop-exit"][data-deck="1"]', 800);
+          engine.decks[1].exitLoop();
+          renderPerformancePads(1);
+          await this.wait(1600, token);
+          break;
+        }
+
+        case 'kpop-2': {
+          this.narrate('🎬 K-POP 프로 시연 (MID 보컬 스왑): Pink Horizon과 Starlight Pop을 겹치되, CH 2 MID를 깎아 보컬 충돌을 막아볼게!');
+          this.hooks.loadTrackToDeck('demo-kpop-pink', 1);
+          this.hooks.loadTrackToDeck('demo-kpop-starlight', 2);
+          setSmartFaderUI(false);
+          setCrossfaderUI(0);
+          setFaderUI(1, 0.85);
+          setFaderUI(2, 0.85);
+          const mid1 = this.getKnob(1, 'eq-mid');
+          const mid2 = this.getKnob(2, 'eq-mid');
+          applyKnobParam(mid1, 0);
+          applyKnobParam(mid2, -0.95);
+
+          engine.decks[1].seek(16);
+          engine.decks[1].play();
+          engine.decks[2].seek(16);
+          engine.decks[2].syncTo(engine.decks[1]);
+          engine.decks[2].play();
+          this.flashElement('.knob-wrap[data-deck="2"][data-param="eq-mid"]', 1600);
+          await this.wait(2200, token);
+
+          this.narrate('🎬 마디 끝! 지금 MID 보컬 스왑!! (CH 1 보컬 빼고 CH 2 보컬 12시로 탁!)');
+          this.flashElement('.knob-wrap[data-deck="1"][data-param="eq-mid"]', 1200);
+          this.flashElement('.knob-wrap[data-deck="2"][data-param="eq-mid"]', 1200);
+          await this.animateValue(0, 1, 380, (p) => {
+            applyKnobParam(mid1, -p * 0.95);
+            applyKnobParam(mid2, -0.95 + p * 0.95);
+          }, token);
+          await this.wait(2400, token);
+          applyKnobParam(mid1, 0);
+          applyKnobParam(mid2, 0);
+          break;
+        }
+
+        case 'kpop-3': {
+          this.narrate('🎬 K-POP 프로 시연 (후렴 Hot Cue 퀵 믹싱): 지루한 벌스 건너뛰고 드롭(후렴)으로 바로 점프!');
+          this.hooks.loadTrackToDeck('demo-kpop-seoulfire', 1);
+          setCrossfaderUI(-1);
+          setFaderUI(1, 0.88);
+          setPadMode(1, 'hotcue');
+          const beatSec = 60 / 126;
+          // Drop 1 starts at bar 32 (128 beats)
+          engine.decks[1].hotCues[0] = 32 * 4 * beatSec;
+          renderPerformancePads(1);
+          engine.decks[1].seek(0);
+          engine.decks[1].play();
+          await this.wait(1500, token);
+
+          this.narrate('🎬 3, 2, 1 — 후렴 Hot Cue 1번 점프!! 🔥');
+          this.flashElement('#pads-1 .perf-pad[data-index="0"]', 900);
+          engine.decks[1].triggerHotCue(0);
+          await this.wait(2600, token);
+          break;
+        }
+
+        case 'kpop-4': {
+          this.narrate('🎬 K-POP 프로 시연 (128→118 BPM 점프): Pink Horizon(128)에서 Midnight Gangnam(118)으로 Smart Fader 전환!');
+          this.hooks.loadTrackToDeck('demo-kpop-pink', 1);
+          this.hooks.loadTrackToDeck('demo-kpop-gangnam', 2);
+          setCrossfaderUI(-1);
+          setFaderUI(1, 0.85);
+          setFaderUI(2, 0.85);
+          engine.decks[1].seek(16);
+          engine.decks[1].play();
+          engine.decks[2].seek(16);
+          engine.decks[2].play();
+          await this.wait(800, token);
+
+          this.flashElement('#btn-smart-fader', 900);
+          setSmartFaderUI(true);
+          await this.wait(500, token);
+
+          this.narrate('🎬 128 BPM → 118 BPM으로 자연스럽게 감속하며 전환되는 걸 들어봐!');
+          this.flashElement('#crossfader', 3600);
+          await this.animateValue(-1, 1, 3500, (v) => setCrossfaderUI(v), token);
+          await this.wait(1400, token);
+          setCrossfaderUI(-0.8);
+          break;
+        }
+
+        case 'kpop-5': {
+          this.narrate('🎬 K-POP 프로 시연 (떼창 드롭 피날레): Seoul Fire에 Smart CFX로 텐션 올리고 AIRHORN 폭발!');
+          this.hooks.loadTrackToDeck('demo-kpop-seoulfire', 1);
+          setCrossfaderUI(-1);
+          setFaderUI(1, 0.88);
+          const cfx1 = this.getKnob(1, 'cfx');
+          applyKnobParam(cfx1, 0);
+          engine.decks[1].seek(28 * 4 * (60 / 126));
+          engine.decks[1].play();
+          setSmartCfxUI(true);
+          setPadMode(1, 'sampler');
+          await this.wait(500, token);
+
+          this.flashElement('.knob-wrap[data-deck="1"][data-param="cfx"]', 2200);
+          await this.animateValue(0, 0.8, 2100, (v) => applyKnobParam(cfx1, v), token);
+          this.narrate('🎬 드롭 순간 12시 복귀 + AIRHORN 발사!! 💜🔥');
+          applyKnobParam(cfx1, 0);
+          this.flashElement('#pads-1 .perf-pad[data-index="0"]', 700);
+          engine.triggerSample(0);
+          await this.wait(2200, token);
+          break;
+        }
       }
 
       if (token === this.cancelToken) {
