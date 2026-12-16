@@ -10,172 +10,212 @@ function midiToFreq(midi) {
 }
 
 /**
- * Synthesize a 16-bar stereo AudioBuffer with distinct genre synth character.
+ * Synthesize a full-length 96-bar (~3:00–4:00) DJ Club Extended Mix AudioBuffer.
+ * Uses fast 4-bar section synthesis assembled into a real club arrangement:
+ *   Intro (16) -> Groove (16) -> Drop 1 (16) -> Breakdown (8) -> Buildup (8) -> Drop 2 (16) -> Outro (16)
  */
 function synthesizeGrooveTrack(audioCtx, spec) {
   const sampleRate = audioCtx.sampleRate || 44100;
-  const beatsPerBar = 4;
-  const totalBars = spec.bars || 16;
-  const totalBeats = totalBars * beatsPerBar;
   const secPerBeat = 60 / spec.bpm;
-  const duration = totalBeats * secPerBeat;
-  const length = Math.floor(duration * sampleRate);
-
-  const buffer = audioCtx.createBuffer(2, length, sampleRate);
-  const left = buffer.getChannelData(0);
-  const right = buffer.getChannelData(1);
-
   const stepSec = secPerBeat / 4; // 16th-note grid
-  const totalSteps = totalBeats * 4;
+  const barSamples = Math.floor(4 * secPerBeat * sampleRate);
+  const blockBars = 4;
+  const blockSamples = barSamples * blockBars;
+
+  // 24 blocks x 4 bars = 96 bars (~3m 06s at 124 BPM, ~4m 05s at 94 BPM)
+  const arrangement = [
+    'intro', 'intro', 'intro', 'intro',
+    'groove', 'groove', 'groove', 'groove',
+    'drop', 'drop', 'drop', 'drop',
+    'breakdown', 'breakdown',
+    'buildup', 'buildup',
+    'drop', 'drop', 'drop', 'drop',
+    'outro', 'outro', 'outro', 'outro',
+  ];
+
+  const totalLength = arrangement.length * blockSamples;
+  const buffer = audioCtx.createBuffer(2, totalLength, sampleRate);
+  const outL = buffer.getChannelData(0);
+  const outR = buffer.getChannelData(1);
+
   const bassStyle = spec.bassStyle || 'warm';
   const leadStyle = spec.leadStyle || 'pluck';
   const swing = spec.swing || 0;
 
-  // Deterministic pseudo-random for crisp hi-hats & claps
   let seed = spec.seed || 1337;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
   };
 
-  for (let step = 0; step < totalSteps; step++) {
-    const bar = Math.floor(step / 16);
-    const stepInBar = step % 16;
-    const swingOffset = (stepInBar % 2 === 1) ? swing * stepSec : 0;
-    const startSample = Math.floor((step * stepSec + swingOffset) * sampleRate);
+  const renderSectionBlock = (sectionName) => {
+    const left = new Float32Array(blockSamples);
+    const right = new Float32Array(blockSamples);
+    const totalSteps = blockBars * 16;
 
-    // Arrangement phrasing:
-    // Bars 0-3: Intro | Bars 4-7: Groove | Bars 8-11: Drop/Peak | Bars 12-15: Outro Groove
-    const isDrop = bar >= 8 && bar < 12;
-    const hasChords = bar >= 4;
-    const hasLead = bar >= 8 && bar < 14;
+    const hasKick = sectionName !== 'breakdown';
+    const hasSnare = sectionName !== 'intro' && sectionName !== 'breakdown';
+    const hasBass = sectionName !== 'breakdown';
+    const hasChords = sectionName !== 'intro';
+    const hasLead = sectionName === 'drop' || sectionName === 'breakdown' || sectionName === 'buildup';
+    const isDrop = sectionName === 'drop';
+    const isBuildup = sectionName === 'buildup';
+    const isOutro = sectionName === 'outro';
 
-    // 1. Kick drum (808 boom vs punchy club kick)
-    const kickHit = spec.kickPattern[stepInBar];
-    if (kickHit) {
-      const is808 = bassStyle === '808';
-      const kickLen = Math.floor((is808 ? 0.42 : 0.24) * sampleRate);
-      for (let i = 0; i < kickLen && startSample + i < length; i++) {
-        const t = i / sampleRate;
-        const freq = spec.kickBaseFreq + (is808 ? 85 : 118) * Math.exp(-t * (is808 ? 24 : 36));
-        const env = Math.exp(-t * (is808 ? 6.5 : 14)) * kickHit;
-        const click = Math.exp(-t * 220) * (is808 ? 0.22 : 0.36);
-        const sample = (Math.sin(2 * Math.PI * freq * t) + click) * env * 0.58;
-        left[startSample + i] += sample;
-        right[startSample + i] += sample;
-      }
-    }
+    for (let step = 0; step < totalSteps; step++) {
+      const bar = Math.floor(step / 16);
+      const stepInBar = step % 16;
+      const swingOffset = (stepInBar % 2 === 1) ? swing * stepSec : 0;
+      const startSample = Math.floor((step * stepSec + swingOffset) * sampleRate);
 
-    // 2. Clap / Snare
-    const snareHit = spec.snarePattern[stepInBar];
-    if (snareHit && bar >= 2) {
-      const snareLen = Math.floor(0.16 * sampleRate);
-      for (let i = 0; i < snareLen && startSample + i < length; i++) {
-        const t = i / sampleRate;
-        const noise = (rand() * 2 - 1) * Math.exp(-t * 26);
-        const body = Math.sin(2 * Math.PI * 195 * t) * Math.exp(-t * 34) * 0.4;
-        const s = (noise * 0.75 + body) * snareHit * 0.32;
-        left[startSample + i] += s * 0.96;
-        right[startSample + i] += s * 1.04;
-      }
-    }
-
-    // 3. Hi-hat / Percussion
-    const hatHit = spec.hatPattern[stepInBar];
-    if (hatHit) {
-      const open = hatHit > 0.78;
-      const hatLen = Math.floor((open ? 0.14 : 0.042) * sampleRate);
-      let prev = 0;
-      for (let i = 0; i < hatLen && startSample + i < length; i++) {
-        const t = i / sampleRate;
-        const white = rand() * 2 - 1;
-        const hp = white - prev * 0.85;
-        prev = white;
-        const env = Math.exp(-t * (open ? 18 : 72));
-        const s = hp * env * hatHit * 0.15;
-        const pan = open ? 0.18 : -0.12;
-        left[startSample + i] += s * (1 - pan);
-        right[startSample + i] += s * (1 + pan);
-      }
-    }
-
-    // 4. Bassline (warm / acid / 808 / funk)
-    const bassNote = spec.bassNotes[stepInBar];
-    if (bassNote > 0) {
-      const bassLen = Math.floor(stepSec * (bassStyle === '808' ? 2.6 : 1.75) * sampleRate);
-      const freq = midiToFreq(bassNote);
-      const bassGain = isDrop ? 0.35 : 0.28;
-      for (let i = 0; i < bassLen && startSample + i < length; i++) {
-        const t = i / sampleRate;
-        const decay = bassStyle === '808' ? 2.8 : bassStyle === 'funk' ? 7.5 : 5.2;
-        const env = Math.min(1, t * 90) * Math.exp(-t * decay);
-        let raw;
-        if (bassStyle === 'acid') {
-          const sweep = 1 + 2.8 * Math.exp(-t * 14);
-          raw = Math.sin(2 * Math.PI * freq * t) + 0.5 * Math.sin(2 * Math.PI * freq * 2 * t * sweep) + 0.28 * Math.sin(2 * Math.PI * freq * 3 * t);
-        } else if (bassStyle === 'funk') {
-          raw = Math.sin(2 * Math.PI * freq * t) + 0.45 * Math.sin(2 * Math.PI * freq * 2 * t) + 0.25 * Math.sin(2 * Math.PI * freq * 4 * t);
-        } else if (bassStyle === '808') {
-          raw = Math.sin(2 * Math.PI * freq * t) * 1.15 + 0.18 * Math.sin(2 * Math.PI * freq * 2 * t);
-        } else {
-          raw = Math.sin(2 * Math.PI * freq * t) + 0.32 * Math.sin(2 * Math.PI * freq * 2 * t) + 0.12 * Math.sin(2 * Math.PI * freq * 3 * t);
+      // 1. Kick drum
+      const kickHit = hasKick ? spec.kickPattern[stepInBar] : 0;
+      if (kickHit) {
+        const is808 = bassStyle === '808';
+        const kickLen = Math.floor((is808 ? 0.40 : 0.23) * sampleRate);
+        const kickScale = isBuildup ? 0.42 : isOutro ? 0.52 : 0.58;
+        for (let i = 0; i < kickLen && startSample + i < blockSamples; i++) {
+          const t = i / sampleRate;
+          const freq = spec.kickBaseFreq + (is808 ? 85 : 118) * Math.exp(-t * (is808 ? 24 : 36));
+          const env = Math.exp(-t * (is808 ? 6.5 : 14)) * kickHit;
+          const click = Math.exp(-t * 220) * (is808 ? 0.22 : 0.36);
+          const sample = (Math.sin(2 * Math.PI * freq * t) + click) * env * kickScale;
+          left[startSample + i] += sample;
+          right[startSample + i] += sample;
         }
-        const s = Math.tanh(raw * (bassStyle === 'acid' ? 1.8 : 1.3)) * env * bassGain;
-        left[startSample + i] += s;
-        right[startSample + i] += s;
+      }
+
+      // 2. Clap / Snare (+ accelerating snare roll during Buildup!)
+      let snareHit = hasSnare ? spec.snarePattern[stepInBar] : 0;
+      if (isBuildup) {
+        if (bar >= 2 && stepInBar % 2 === 0) snareHit = 0.55 + bar * 0.12;
+        else if (bar < 2 && stepInBar % 4 === 0) snareHit = 0.65;
+      }
+      if (snareHit) {
+        const snareLen = Math.floor(0.15 * sampleRate);
+        for (let i = 0; i < snareLen && startSample + i < blockSamples; i++) {
+          const t = i / sampleRate;
+          const noise = (rand() * 2 - 1) * Math.exp(-t * 26);
+          const body = Math.sin(2 * Math.PI * 195 * t) * Math.exp(-t * 34) * 0.4;
+          const s = (noise * 0.75 + body) * snareHit * 0.31;
+          left[startSample + i] += s * 0.96;
+          right[startSample + i] += s * 1.04;
+        }
+      }
+
+      // 3. Hi-hat / Percussion
+      const hatHit = spec.hatPattern[stepInBar];
+      if (hatHit) {
+        const open = hatHit > 0.78;
+        const hatLen = Math.floor((open ? 0.13 : 0.04) * sampleRate);
+        const hatScale = sectionName === 'breakdown' ? 0.08 : 0.15;
+        let prev = 0;
+        for (let i = 0; i < hatLen && startSample + i < blockSamples; i++) {
+          const t = i / sampleRate;
+          const white = rand() * 2 - 1;
+          const hp = white - prev * 0.85;
+          prev = white;
+          const env = Math.exp(-t * (open ? 18 : 72));
+          const s = hp * env * hatHit * hatScale;
+          const pan = open ? 0.18 : -0.12;
+          left[startSample + i] += s * (1 - pan);
+          right[startSample + i] += s * (1 + pan);
+        }
+      }
+
+      // 4. Bassline
+      const bassNote = hasBass ? spec.bassNotes[stepInBar] : 0;
+      if (bassNote > 0) {
+        const bassLen = Math.floor(stepSec * (bassStyle === '808' ? 2.5 : 1.7) * sampleRate);
+        const freq = midiToFreq(bassNote);
+        const bassGain = isDrop ? 0.35 : sectionName === 'intro' ? 0.18 : isOutro ? 0.24 : 0.28;
+        for (let i = 0; i < bassLen && startSample + i < blockSamples; i++) {
+          const t = i / sampleRate;
+          const decay = bassStyle === '808' ? 2.8 : bassStyle === 'funk' ? 7.5 : 5.2;
+          const env = Math.min(1, t * 90) * Math.exp(-t * decay);
+          let raw;
+          if (bassStyle === 'acid') {
+            const sweep = 1 + 2.8 * Math.exp(-t * 14);
+            raw = Math.sin(2 * Math.PI * freq * t) + 0.5 * Math.sin(2 * Math.PI * freq * 2 * t * sweep) + 0.28 * Math.sin(2 * Math.PI * freq * 3 * t);
+          } else if (bassStyle === 'funk') {
+            raw = Math.sin(2 * Math.PI * freq * t) + 0.45 * Math.sin(2 * Math.PI * freq * 2 * t) + 0.25 * Math.sin(2 * Math.PI * freq * 4 * t);
+          } else if (bassStyle === '808') {
+            raw = Math.sin(2 * Math.PI * freq * t) * 1.15 + 0.18 * Math.sin(2 * Math.PI * freq * 2 * t);
+          } else {
+            raw = Math.sin(2 * Math.PI * freq * t) + 0.32 * Math.sin(2 * Math.PI * freq * 2 * t) + 0.12 * Math.sin(2 * Math.PI * freq * 3 * t);
+          }
+          const s = Math.tanh(raw * (bassStyle === 'acid' ? 1.8 : 1.3)) * env * bassGain;
+          left[startSample + i] += s;
+          right[startSample + i] += s;
+        }
+      }
+
+      // 5. Chord Stabs / Pads
+      if (hasChords && spec.chordHits[stepInBar]) {
+        const chordIdx = bar % spec.chords.length;
+        const chord = spec.chords[chordIdx];
+        const chordLen = Math.floor(stepSec * (sectionName === 'breakdown' ? 5.5 : 3.4) * sampleRate);
+        const gain = isDrop ? 0.13 : sectionName === 'breakdown' ? 0.16 : isOutro ? 0.07 : 0.10;
+        for (let i = 0; i < chordLen && startSample + i < blockSamples; i++) {
+          const t = i / sampleRate;
+          const env = Math.min(1, t * 40) * Math.exp(-t * (sectionName === 'breakdown' ? 2.2 : 3.8));
+          let sL = 0;
+          let sR = 0;
+          for (let n = 0; n < chord.length; n++) {
+            const f = midiToFreq(chord[n]);
+            const detune = (n - 1) * 0.45;
+            sL += Math.sin(2 * Math.PI * (f - detune) * t) + 0.25 * Math.sin(2 * Math.PI * 2 * f * t);
+            sR += Math.sin(2 * Math.PI * (f + detune) * t) + 0.25 * Math.sin(2 * Math.PI * 2 * f * t);
+          }
+          left[startSample + i] += (sL / chord.length) * env * gain;
+          right[startSample + i] += (sR / chord.length) * env * gain;
+        }
+      }
+
+      // 6. Lead Arp / Melody
+      if (hasLead && spec.leadNotes[stepInBar] > 0) {
+        const leadLen = Math.floor(stepSec * (leadStyle === 'bell' ? 2.1 : 1.35) * sampleRate);
+        const f = midiToFreq(spec.leadNotes[stepInBar]);
+        const leadGain = isDrop ? 0.14 : 0.10;
+        for (let i = 0; i < leadLen && startSample + i < blockSamples; i++) {
+          const t = i / sampleRate;
+          const decay = leadStyle === 'bell' ? 4.8 : leadStyle === 'saw' ? 6.5 : 8.5;
+          const env = Math.min(1, t * 120) * Math.exp(-t * decay);
+          let wave;
+          if (leadStyle === 'saw') {
+            wave = Math.sin(2 * Math.PI * f * t) + 0.45 * Math.sin(2 * Math.PI * f * 2 * t) + 0.28 * Math.sin(2 * Math.PI * f * 3 * t);
+          } else if (leadStyle === 'bell') {
+            wave = Math.sin(2 * Math.PI * f * t) + 0.3 * Math.sin(2 * Math.PI * f * 2.756 * t) * Math.exp(-t * 9);
+          } else {
+            wave = Math.sin(2 * Math.PI * f * t) + 0.35 * Math.sin(2 * Math.PI * f * 2 * t);
+          }
+          const s = wave * env * leadGain;
+          const pan = (stepInBar % 4) * 0.12 - 0.18;
+          left[startSample + i] += s * (1 - pan);
+          right[startSample + i] += s * (1 + pan);
+        }
       }
     }
 
-    // 5. Chord Stabs
-    if (hasChords && spec.chordHits[stepInBar]) {
-      const chordIdx = Math.floor(bar / 2) % spec.chords.length;
-      const chord = spec.chords[chordIdx];
-      const chordLen = Math.floor(stepSec * 3.5 * sampleRate);
-      const gain = isDrop ? 0.13 : 0.10;
-      for (let i = 0; i < chordLen && startSample + i < length; i++) {
-        const t = i / sampleRate;
-        const env = Math.min(1, t * 40) * Math.exp(-t * 3.8);
-        let sL = 0;
-        let sR = 0;
-        for (let n = 0; n < chord.length; n++) {
-          const f = midiToFreq(chord[n]);
-          const detune = (n - 1) * 0.45;
-          sL += Math.sin(2 * Math.PI * (f - detune) * t) + 0.25 * Math.sin(2 * Math.PI * 2 * f * t);
-          sR += Math.sin(2 * Math.PI * (f + detune) * t) + 0.25 * Math.sin(2 * Math.PI * 2 * f * t);
-        }
-        left[startSample + i] += (sL / chord.length) * env * gain;
-        right[startSample + i] += (sR / chord.length) * env * gain;
-      }
+    // Soft limiter per block
+    for (let i = 0; i < blockSamples; i++) {
+      left[i] = Math.tanh(left[i] * 1.15) * 0.92;
+      right[i] = Math.tanh(right[i] * 1.15) * 0.92;
     }
+    return { left, right };
+  };
 
-    // 6. Lead Arp / Melody during Drop
-    if (hasLead && spec.leadNotes[stepInBar] > 0) {
-      const leadLen = Math.floor(stepSec * (leadStyle === 'bell' ? 2.2 : 1.4) * sampleRate);
-      const f = midiToFreq(spec.leadNotes[stepInBar]);
-      for (let i = 0; i < leadLen && startSample + i < length; i++) {
-        const t = i / sampleRate;
-        const decay = leadStyle === 'bell' ? 4.8 : leadStyle === 'saw' ? 6.5 : 8.5;
-        const env = Math.min(1, t * 120) * Math.exp(-t * decay);
-        let wave;
-        if (leadStyle === 'saw') {
-          wave = Math.sin(2 * Math.PI * f * t) + 0.45 * Math.sin(2 * Math.PI * f * 2 * t) + 0.28 * Math.sin(2 * Math.PI * f * 3 * t);
-        } else if (leadStyle === 'bell') {
-          wave = Math.sin(2 * Math.PI * f * t) + 0.3 * Math.sin(2 * Math.PI * f * 2.756 * t) * Math.exp(-t * 9);
-        } else {
-          wave = Math.sin(2 * Math.PI * f * t) + 0.35 * Math.sin(2 * Math.PI * f * 2 * t);
-        }
-        const s = wave * env * 0.14;
-        const pan = (stepInBar % 4) * 0.12 - 0.18;
-        left[startSample + i] += s * (1 - pan);
-        right[startSample + i] += s * (1 + pan);
-      }
-    }
+  // Pre-render the 6 distinct arrangement sections once, then assemble into 96 bars!
+  const cache = {};
+  for (const name of ['intro', 'groove', 'drop', 'breakdown', 'buildup', 'outro']) {
+    cache[name] = renderSectionBlock(name);
   }
 
-  // Soft limiter to prevent clipping
-  for (let i = 0; i < length; i++) {
-    left[i] = Math.tanh(left[i] * 1.15) * 0.92;
-    right[i] = Math.tanh(right[i] * 1.15) * 0.92;
+  for (let b = 0; b < arrangement.length; b++) {
+    const sec = cache[arrangement[b]];
+    const offset = b * blockSamples;
+    outL.set(sec.left, offset);
+    outR.set(sec.right, offset);
   }
 
   return buffer;
