@@ -1,8 +1,8 @@
 /**
- * FLX4 DJ Academy — Built-in Practice Groove Tracks
- * Generates 4 musical, club-ready practice tracks directly in memory so
- * beginners can immediately practice BPM matching, EQ Bass Swap, Smart Fader,
- * Camelot Harmonic Mixing, and Hot Cues without needing external files.
+ * FLX4 DJ Academy — 12 Built-in Multi-Genre DJ Practice Tracks
+ * Synthesizes 12 distinct, club-ready practice tracks spanning House, Techno,
+ * Nu-Disco, Afro House, UK Garage, Trance, Hip-Hop/Trap, and Chill Lo-Fi
+ * across compatible Camelot Wheel keys and energy levels.
  */
 
 function midiToFreq(midi) {
@@ -10,8 +10,7 @@ function midiToFreq(midi) {
 }
 
 /**
- * Synthesize a 16-bar stereo AudioBuffer with kick, clap/snare, hi-hats,
- * warm bassline, chord stabs, and lead synth phrase.
+ * Synthesize a 16-bar stereo AudioBuffer with distinct genre synth character.
  */
 function synthesizeGrooveTrack(audioCtx, spec) {
   const sampleRate = audioCtx.sampleRate || 44100;
@@ -28,6 +27,9 @@ function synthesizeGrooveTrack(audioCtx, spec) {
 
   const stepSec = secPerBeat / 4; // 16th-note grid
   const totalSteps = totalBeats * 4;
+  const bassStyle = spec.bassStyle || 'warm';
+  const leadStyle = spec.leadStyle || 'pluck';
+  const swing = spec.swing || 0;
 
   // Deterministic pseudo-random for crisp hi-hats & claps
   let seed = spec.seed || 1337;
@@ -39,26 +41,25 @@ function synthesizeGrooveTrack(audioCtx, spec) {
   for (let step = 0; step < totalSteps; step++) {
     const bar = Math.floor(step / 16);
     const stepInBar = step % 16;
-    const startSample = Math.floor(step * stepSec * sampleRate);
+    const swingOffset = (stepInBar % 2 === 1) ? swing * stepSec : 0;
+    const startSample = Math.floor((step * stepSec + swingOffset) * sampleRate);
 
     // Arrangement phrasing:
-    // Bars 0-3: Intro (kick + hats + subtle bass)
-    // Bars 4-7: Groove (+ chords)
-    // Bars 8-11: Drop / Peak (+ lead melody + full energy)
-    // Bars 12-15: Outro Groove (clean mix-out phrasing!)
+    // Bars 0-3: Intro | Bars 4-7: Groove | Bars 8-11: Drop/Peak | Bars 12-15: Outro Groove
     const isDrop = bar >= 8 && bar < 12;
     const hasChords = bar >= 4;
     const hasLead = bar >= 8 && bar < 14;
 
-    // 1. Kick drum
+    // 1. Kick drum (808 boom vs punchy club kick)
     const kickHit = spec.kickPattern[stepInBar];
     if (kickHit) {
-      const kickLen = Math.floor(0.24 * sampleRate);
+      const is808 = bassStyle === '808';
+      const kickLen = Math.floor((is808 ? 0.42 : 0.24) * sampleRate);
       for (let i = 0; i < kickLen && startSample + i < length; i++) {
         const t = i / sampleRate;
-        const freq = spec.kickBaseFreq + 115 * Math.exp(-t * 36);
-        const env = Math.exp(-t * 14) * kickHit;
-        const click = Math.exp(-t * 220) * 0.35;
+        const freq = spec.kickBaseFreq + (is808 ? 85 : 118) * Math.exp(-t * (is808 ? 24 : 36));
+        const env = Math.exp(-t * (is808 ? 6.5 : 14)) * kickHit;
+        const click = Math.exp(-t * 220) * (is808 ? 0.22 : 0.36);
         const sample = (Math.sin(2 * Math.PI * freq * t) + click) * env * 0.58;
         left[startSample + i] += sample;
         right[startSample + i] += sample;
@@ -72,25 +73,25 @@ function synthesizeGrooveTrack(audioCtx, spec) {
       for (let i = 0; i < snareLen && startSample + i < length; i++) {
         const t = i / sampleRate;
         const noise = (rand() * 2 - 1) * Math.exp(-t * 26);
-        const body = Math.sin(2 * Math.PI * 190 * t) * Math.exp(-t * 34) * 0.4;
+        const body = Math.sin(2 * Math.PI * 195 * t) * Math.exp(-t * 34) * 0.4;
         const s = (noise * 0.75 + body) * snareHit * 0.32;
         left[startSample + i] += s * 0.96;
         right[startSample + i] += s * 1.04;
       }
     }
 
-    // 3. Hi-hat
+    // 3. Hi-hat / Percussion
     const hatHit = spec.hatPattern[stepInBar];
     if (hatHit) {
-      const open = hatHit > 0.75;
-      const hatLen = Math.floor((open ? 0.14 : 0.045) * sampleRate);
+      const open = hatHit > 0.78;
+      const hatLen = Math.floor((open ? 0.14 : 0.042) * sampleRate);
       let prev = 0;
       for (let i = 0; i < hatLen && startSample + i < length; i++) {
         const t = i / sampleRate;
         const white = rand() * 2 - 1;
         const hp = white - prev * 0.85;
         prev = white;
-        const env = Math.exp(-t * (open ? 18 : 70));
+        const env = Math.exp(-t * (open ? 18 : 72));
         const s = hp * env * hatHit * 0.15;
         const pan = open ? 0.18 : -0.12;
         left[startSample + i] += s * (1 - pan);
@@ -98,19 +99,28 @@ function synthesizeGrooveTrack(audioCtx, spec) {
       }
     }
 
-    // 4. Bassline
+    // 4. Bassline (warm / acid / 808 / funk)
     const bassNote = spec.bassNotes[stepInBar];
     if (bassNote > 0) {
-      const bassLen = Math.floor(stepSec * 1.75 * sampleRate);
+      const bassLen = Math.floor(stepSec * (bassStyle === '808' ? 2.6 : 1.75) * sampleRate);
       const freq = midiToFreq(bassNote);
-      const bassGain = isDrop ? 0.34 : 0.27;
+      const bassGain = isDrop ? 0.35 : 0.28;
       for (let i = 0; i < bassLen && startSample + i < length; i++) {
         const t = i / sampleRate;
-        const env = Math.min(1, t * 90) * Math.exp(-t * 5.2);
-        // Warm sub + saw harmonic
-        const sub = Math.sin(2 * Math.PI * freq * t);
-        const harm = Math.sin(2 * Math.PI * freq * 2 * t) * 0.32 + Math.sin(2 * Math.PI * freq * 3 * t) * 0.12;
-        const s = Math.tanh((sub + harm) * 1.3) * env * bassGain;
+        const decay = bassStyle === '808' ? 2.8 : bassStyle === 'funk' ? 7.5 : 5.2;
+        const env = Math.min(1, t * 90) * Math.exp(-t * decay);
+        let raw;
+        if (bassStyle === 'acid') {
+          const sweep = 1 + 2.8 * Math.exp(-t * 14);
+          raw = Math.sin(2 * Math.PI * freq * t) + 0.5 * Math.sin(2 * Math.PI * freq * 2 * t * sweep) + 0.28 * Math.sin(2 * Math.PI * freq * 3 * t);
+        } else if (bassStyle === 'funk') {
+          raw = Math.sin(2 * Math.PI * freq * t) + 0.45 * Math.sin(2 * Math.PI * freq * 2 * t) + 0.25 * Math.sin(2 * Math.PI * freq * 4 * t);
+        } else if (bassStyle === '808') {
+          raw = Math.sin(2 * Math.PI * freq * t) * 1.15 + 0.18 * Math.sin(2 * Math.PI * freq * 2 * t);
+        } else {
+          raw = Math.sin(2 * Math.PI * freq * t) + 0.32 * Math.sin(2 * Math.PI * freq * 2 * t) + 0.12 * Math.sin(2 * Math.PI * freq * 3 * t);
+        }
+        const s = Math.tanh(raw * (bassStyle === 'acid' ? 1.8 : 1.3)) * env * bassGain;
         left[startSample + i] += s;
         right[startSample + i] += s;
       }
@@ -129,7 +139,7 @@ function synthesizeGrooveTrack(audioCtx, spec) {
         let sR = 0;
         for (let n = 0; n < chord.length; n++) {
           const f = midiToFreq(chord[n]);
-          const detune = (n - 1) * 0.4;
+          const detune = (n - 1) * 0.45;
           sL += Math.sin(2 * Math.PI * (f - detune) * t) + 0.25 * Math.sin(2 * Math.PI * 2 * f * t);
           sR += Math.sin(2 * Math.PI * (f + detune) * t) + 0.25 * Math.sin(2 * Math.PI * 2 * f * t);
         }
@@ -140,12 +150,21 @@ function synthesizeGrooveTrack(audioCtx, spec) {
 
     // 6. Lead Arp / Melody during Drop
     if (hasLead && spec.leadNotes[stepInBar] > 0) {
-      const leadLen = Math.floor(stepSec * 1.4 * sampleRate);
+      const leadLen = Math.floor(stepSec * (leadStyle === 'bell' ? 2.2 : 1.4) * sampleRate);
       const f = midiToFreq(spec.leadNotes[stepInBar]);
       for (let i = 0; i < leadLen && startSample + i < length; i++) {
         const t = i / sampleRate;
-        const env = Math.min(1, t * 120) * Math.exp(-t * 8.5);
-        const s = (Math.sin(2 * Math.PI * f * t) + 0.35 * Math.sin(2 * Math.PI * f * 2 * t)) * env * 0.14;
+        const decay = leadStyle === 'bell' ? 4.8 : leadStyle === 'saw' ? 6.5 : 8.5;
+        const env = Math.min(1, t * 120) * Math.exp(-t * decay);
+        let wave;
+        if (leadStyle === 'saw') {
+          wave = Math.sin(2 * Math.PI * f * t) + 0.45 * Math.sin(2 * Math.PI * f * 2 * t) + 0.28 * Math.sin(2 * Math.PI * f * 3 * t);
+        } else if (leadStyle === 'bell') {
+          wave = Math.sin(2 * Math.PI * f * t) + 0.3 * Math.sin(2 * Math.PI * f * 2.756 * t) * Math.exp(-t * 9);
+        } else {
+          wave = Math.sin(2 * Math.PI * f * t) + 0.35 * Math.sin(2 * Math.PI * f * 2 * t);
+        }
+        const s = wave * env * 0.14;
         const pan = (stepInBar % 4) * 0.12 - 0.18;
         left[startSample + i] += s * (1 - pan);
         right[startSample + i] += s * (1 + pan);
@@ -163,6 +182,7 @@ function synthesizeGrooveTrack(audioCtx, spec) {
 }
 
 export const DEMO_TRACK_SPECS = [
+  // 1. Deep House (124 BPM, 8A)
   {
     id: 'demo-midnight-pulse',
     title: 'Midnight Pulse (Deep House)',
@@ -176,12 +196,12 @@ export const DEMO_TRACK_SPECS = [
     kickPattern:  [1, 0, 0, 0,  1, 0, 0, 0,  1, 0, 0, 0,  1, 0, 0, 0],
     snarePattern: [0, 0, 0, 0,  0.9, 0, 0, 0,  0, 0, 0, 0,  0.9, 0, 0, 0],
     hatPattern:   [0, 0, 0.85, 0,  0, 0, 0.85, 0,  0, 0, 0.85, 0,  0, 0.4, 0.85, 0.35],
-    // A Minor (8A) bassline
     bassNotes:    [45, 0, 0, 45,  0, 0, 48, 0,  43, 0, 0, 43,  0, 0, 40, 0],
     chordHits:    [1, 0, 0, 0,  0, 0, 1, 0,  0, 0, 0, 0,  0, 0, 1, 0],
     chords:       [[57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 67], [52, 55, 59, 64]],
     leadNotes:    [69, 0, 72, 0,  76, 0, 72, 0,  74, 0, 72, 0,  67, 0, 64, 0],
   },
+  // 2. Tech House (126 BPM, 9A)
   {
     id: 'demo-neon-horizon',
     title: 'Neon Horizon (Tech House)',
@@ -195,12 +215,12 @@ export const DEMO_TRACK_SPECS = [
     kickPattern:  [1, 0, 0, 0,  1, 0, 0, 0,  1, 0, 0, 0,  1, 0, 0, 0.3],
     snarePattern: [0, 0, 0, 0,  1, 0, 0, 0,  0, 0, 0, 0,  1, 0, 0.35, 0],
     hatPattern:   [0.3, 0.3, 0.9, 0.3,  0.3, 0.3, 0.9, 0.4,  0.3, 0.3, 0.9, 0.3,  0.3, 0.4, 0.9, 0.5],
-    // E Minor (9A) driving bassline
     bassNotes:    [40, 0, 40, 0,  0, 43, 0, 40,  47, 0, 45, 0,  43, 0, 40, 0],
     chordHits:    [0, 0, 1, 0,  0, 0, 0, 0,  0, 0, 1, 0,  0, 0, 0, 1],
     chords:       [[52, 55, 59, 64], [55, 59, 62, 66], [57, 60, 64, 67], [59, 62, 66, 71]],
     leadNotes:    [76, 0, 79, 0,  76, 74, 71, 0,  76, 0, 83, 0,  79, 0, 76, 0],
   },
+  // 3. Peak Time Club (128 BPM, 8B)
   {
     id: 'demo-solar-flare',
     title: 'Solar Flare (Peak Time Club)',
@@ -209,17 +229,18 @@ export const DEMO_TRACK_SPECS = [
     camelot: '8B',
     energy: 9,
     mood: 'Peak Time',
+    leadStyle: 'saw',
     seed: 303,
     kickBaseFreq: 50,
     kickPattern:  [1, 0, 0, 0,  1, 0, 0, 0,  1, 0, 0, 0,  1, 0, 0, 0],
     snarePattern: [0, 0, 0, 0,  1, 0, 0, 0.25,  0, 0, 0, 0,  1, 0, 0, 0.4],
     hatPattern:   [0.4, 0.4, 0.95, 0.4,  0.4, 0.4, 0.95, 0.5,  0.4, 0.4, 0.95, 0.4,  0.4, 0.5, 0.95, 0.6],
-    // C Major (8B) uplifting bass
     bassNotes:    [48, 0, 48, 48,  0, 0, 43, 0,  45, 0, 45, 45,  0, 0, 41, 0],
     chordHits:    [1, 0, 0, 1,  0, 0, 1, 0,  1, 0, 0, 1,  0, 0, 1, 0],
     chords:       [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]],
     leadNotes:    [72, 76, 79, 0,  84, 0, 79, 76,  77, 0, 76, 74,  72, 0, 79, 0],
   },
+  // 4. Chill Lo-Fi Groove (96 BPM, 7A)
   {
     id: 'demo-velvet-cloud',
     title: 'Velvet Cloud (Chill Lo-Fi Groove)',
@@ -228,16 +249,185 @@ export const DEMO_TRACK_SPECS = [
     camelot: '7A',
     energy: 4,
     mood: 'Chill',
+    leadStyle: 'bell',
+    swing: 0.14,
     seed: 404,
     kickBaseFreq: 42,
     kickPattern:  [0.9, 0, 0, 0,  0, 0, 0, 0.6,  0, 0, 0.85, 0,  0, 0, 0, 0],
     snarePattern: [0, 0, 0, 0,  0.85, 0, 0, 0,  0, 0, 0, 0,  0.85, 0, 0, 0.3],
     hatPattern:   [0.35, 0, 0.5, 0,  0.35, 0, 0.55, 0.25,  0.35, 0, 0.5, 0,  0.35, 0, 0.6, 0.25],
-    // D Minor (7A) chill bass
     bassNotes:    [38, 0, 0, 0,  0, 0, 41, 0,  45, 0, 0, 0,  0, 0, 43, 0],
     chordHits:    [1, 0, 0, 0,  0, 0, 0, 0,  1, 0, 0, 0,  0, 0, 0, 0],
     chords:       [[50, 53, 57, 60], [53, 57, 60, 64], [55, 58, 62, 65], [57, 60, 64, 67]],
     leadNotes:    [69, 0, 0, 72,  0, 0, 74, 0,  72, 0, 69, 0,  65, 0, 0, 0],
+  },
+  // 5. Nu-Disco / Funky House (122 BPM, 8A — harmonic match with Midnight Pulse!)
+  {
+    id: 'demo-seoul-disco',
+    title: 'Seoul Disco Nights (Nu-Disco)',
+    artist: 'Funky Groove Lab',
+    bpm: 122,
+    camelot: '8A',
+    energy: 7,
+    mood: 'Upbeat Club',
+    bassStyle: 'funk',
+    leadStyle: 'bell',
+    swing: 0.08,
+    seed: 505,
+    kickBaseFreq: 47,
+    kickPattern:  [1, 0, 0, 0,  1, 0, 0, 0,  1, 0, 0, 0,  1, 0, 0, 0],
+    snarePattern: [0, 0, 0, 0,  1, 0, 0, 0,  0, 0, 0, 0,  1, 0, 0, 0.3],
+    hatPattern:   [0.35, 0.3, 0.9, 0.35,  0.35, 0.3, 0.9, 0.4,  0.35, 0.3, 0.9, 0.35,  0.35, 0.4, 0.9, 0.45],
+    bassNotes:    [45, 0, 57, 0,  45, 48, 50, 0,  52, 0, 48, 0,  43, 45, 48, 0],
+    chordHits:    [0, 0, 1, 0,  0, 1, 0, 0,  0, 0, 1, 0,  0, 0, 1, 0],
+    chords:       [[57, 60, 64, 67], [55, 59, 62, 67], [53, 57, 60, 64], [52, 55, 59, 64]],
+    leadNotes:    [76, 0, 79, 81,  0, 79, 76, 0,  72, 0, 76, 79,  0, 76, 72, 0],
+  },
+  // 6. Acid Techno (132 BPM, 9A — high energy peak match!)
+  {
+    id: 'demo-acid-basement',
+    title: 'Acid Basement (Acid Techno)',
+    artist: 'Berlin 303',
+    bpm: 132,
+    camelot: '9A',
+    energy: 10,
+    mood: 'Peak Time',
+    bassStyle: 'acid',
+    leadStyle: 'saw',
+    seed: 606,
+    kickBaseFreq: 52,
+    kickPattern:  [1, 0, 0, 0,  1, 0, 0, 0,  1, 0, 0, 0,  1, 0, 0.35, 0],
+    snarePattern: [0, 0, 0, 0,  0.9, 0, 0, 0.3,  0, 0, 0, 0,  0.9, 0, 0.35, 0],
+    hatPattern:   [0.45, 0.4, 0.95, 0.45,  0.45, 0.4, 0.95, 0.5,  0.45, 0.4, 0.95, 0.45,  0.45, 0.5, 0.95, 0.6],
+    bassNotes:    [40, 40, 52, 40,  43, 40, 47, 40,  40, 45, 52, 40,  43, 47, 50, 40],
+    chordHits:    [1, 0, 0, 0,  0, 0, 1, 0,  0, 0, 0, 0,  1, 0, 0, 0],
+    chords:       [[52, 59, 64], [55, 62, 67], [57, 64, 69], [54, 59, 66]],
+    leadNotes:    [64, 67, 71, 76,  71, 67, 64, 0,  64, 71, 76, 79,  76, 71, 67, 0],
+  },
+  // 7. Melodic House (123 BPM, 7A — smooth deep transition)
+  {
+    id: 'demo-sunset-blvd',
+    title: 'Sunset Boulevard (Melodic House)',
+    artist: 'Anjuna Waves',
+    bpm: 123,
+    camelot: '7A',
+    energy: 5,
+    mood: 'Deep / Groovy',
+    leadStyle: 'bell',
+    seed: 707,
+    kickBaseFreq: 45,
+    kickPattern:  [1, 0, 0, 0,  1, 0, 0, 0,  1, 0, 0, 0,  1, 0, 0, 0],
+    snarePattern: [0, 0, 0, 0,  0.8, 0, 0, 0,  0, 0, 0, 0,  0.8, 0, 0, 0],
+    hatPattern:   [0, 0, 0.75, 0.25,  0, 0, 0.75, 0.25,  0, 0, 0.75, 0.25,  0, 0.3, 0.75, 0.3],
+    bassNotes:    [38, 0, 0, 38,  0, 0, 45, 0,  41, 0, 0, 41,  0, 0, 43, 0],
+    chordHits:    [1, 0, 0, 0,  0, 0, 0, 0,  1, 0, 0, 1,  0, 0, 0, 0],
+    chords:       [[50, 53, 57, 62], [53, 57, 60, 65], [55, 58, 62, 67], [57, 60, 64, 69]],
+    leadNotes:    [74, 0, 77, 0,  81, 0, 77, 74,  72, 0, 77, 0,  76, 0, 72, 0],
+  },
+  // 8. Hip-Hop / 808 Trap (94 BPM, 8A — great for Smart Fader BPM jump!)
+  {
+    id: 'demo-tokyo-808',
+    title: 'Tokyo Drift 808 (Hip-Hop Trap)',
+    artist: '808 Syndicate',
+    bpm: 94,
+    camelot: '8A',
+    energy: 7,
+    mood: 'Heavy Bass',
+    bassStyle: '808',
+    leadStyle: 'bell',
+    seed: 808,
+    kickBaseFreq: 38,
+    kickPattern:  [1, 0, 0, 0,  0, 0, 0, 0.85,  0, 0, 1, 0,  0, 0, 0.7, 0],
+    snarePattern: [0, 0, 0, 0,  1, 0, 0, 0,  0, 0, 0, 0,  1, 0, 0, 0],
+    hatPattern:   [0.4, 0.4, 0.5, 0.4,  0.4, 0.6, 0.7, 0.6,  0.4, 0.4, 0.5, 0.4,  0.4, 0.7, 0.8, 0.7],
+    bassNotes:    [33, 0, 0, 0,  0, 0, 0, 33,  0, 0, 36, 0,  0, 0, 31, 0],
+    chordHits:    [1, 0, 0, 0,  0, 0, 0, 0,  0, 0, 1, 0,  0, 0, 0, 0],
+    chords:       [[57, 60, 64], [53, 57, 60], [52, 55, 59], [57, 60, 64]],
+    leadNotes:    [81, 0, 79, 76,  0, 0, 72, 0,  76, 0, 79, 0,  76, 0, 72, 0],
+  },
+  // 9. UK Garage / Bassline (130 BPM, 10A)
+  {
+    id: 'demo-london-bounce',
+    title: 'London Bounce (UK Garage)',
+    artist: '2-Step Collective',
+    bpm: 130,
+    camelot: '10A',
+    energy: 8,
+    mood: 'Heavy Bass',
+    bassStyle: 'warm',
+    swing: 0.16,
+    seed: 909,
+    kickBaseFreq: 48,
+    kickPattern:  [1, 0, 0, 0,  0, 0, 0.85, 0,  0, 0, 1, 0,  0, 0, 0, 0.7],
+    snarePattern: [0, 0, 0, 0,  1, 0, 0, 0,  0, 0, 0, 0,  1, 0, 0, 0],
+    hatPattern:   [0, 0.4, 0.9, 0.3,  0, 0.4, 0.9, 0.4,  0, 0.4, 0.9, 0.3,  0, 0.4, 0.9, 0.5],
+    bassNotes:    [47, 0, 0, 47,  0, 0, 50, 0,  0, 45, 47, 0,  42, 0, 45, 0],
+    chordHits:    [0, 0, 1, 0,  0, 0, 0, 1,  0, 0, 1, 0,  0, 1, 0, 0],
+    chords:       [[59, 62, 66, 69], [55, 59, 62, 66], [57, 61, 64, 69], [54, 57, 61, 64]],
+    leadNotes:    [71, 0, 74, 0,  78, 0, 74, 0,  76, 0, 74, 71,  69, 0, 71, 0],
+  },
+  // 10. Afro House / Organic Groove (120 BPM, 8B)
+  {
+    id: 'demo-ibiza-dawn',
+    title: 'Ibiza Dawn (Afro House)',
+    artist: 'Sol & Rhythm',
+    bpm: 120,
+    camelot: '8B',
+    energy: 6,
+    mood: 'Deep / Groovy',
+    leadStyle: 'bell',
+    swing: 0.06,
+    seed: 1010,
+    kickBaseFreq: 44,
+    kickPattern:  [1, 0, 0, 0,  1, 0, 0, 0,  1, 0, 0, 0,  1, 0, 0, 0],
+    snarePattern: [0, 0, 0, 0.5,  0, 0, 0.6, 0,  0, 0, 0, 0.5,  0, 0, 0.7, 0],
+    hatPattern:   [0.35, 0.5, 0.7, 0.3,  0.35, 0.5, 0.7, 0.4,  0.35, 0.5, 0.7, 0.3,  0.35, 0.6, 0.75, 0.4],
+    bassNotes:    [48, 0, 0, 48,  0, 0, 43, 0,  45, 0, 0, 48,  0, 0, 43, 0],
+    chordHits:    [1, 0, 0, 1,  0, 0, 1, 0,  0, 0, 1, 0,  0, 1, 0, 0],
+    chords:       [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 67]],
+    leadNotes:    [72, 0, 76, 0,  79, 76, 72, 0,  74, 0, 79, 0,  76, 74, 72, 0],
+  },
+  // 11. Hard Trance / Big Room (136 BPM, 10A)
+  {
+    id: 'demo-cyber-rave',
+    title: 'Cyber Rave (Hard Trance)',
+    artist: 'Hypernova',
+    bpm: 136,
+    camelot: '10A',
+    energy: 10,
+    mood: 'Peak Time',
+    bassStyle: 'acid',
+    leadStyle: 'saw',
+    seed: 1111,
+    kickBaseFreq: 54,
+    kickPattern:  [1, 0, 0, 0,  1, 0, 0, 0,  1, 0, 0, 0,  1, 0, 0, 0],
+    snarePattern: [0, 0, 0, 0,  1, 0, 0, 0,  0, 0, 0, 0,  1, 0, 0, 0.5],
+    hatPattern:   [0.4, 0.5, 0.95, 0.5,  0.4, 0.5, 0.95, 0.5,  0.4, 0.5, 0.95, 0.5,  0.4, 0.5, 0.95, 0.6],
+    bassNotes:    [0, 47, 47, 47,  0, 47, 47, 47,  0, 43, 43, 43,  0, 45, 45, 45],
+    chordHits:    [1, 0, 1, 0,  0, 0, 1, 0,  1, 0, 1, 0,  0, 0, 1, 0],
+    chords:       [[59, 62, 66, 71], [55, 59, 62, 67], [57, 61, 64, 69], [54, 57, 61, 66]],
+    leadNotes:    [71, 74, 78, 83,  78, 74, 78, 83,  79, 74, 79, 83,  81, 76, 81, 85],
+  },
+  // 12. Downtempo / R&B Chill (92 BPM, 7B — cool down set closer!)
+  {
+    id: 'demo-cafe-rain',
+    title: 'Cafe Rain (Downtempo R&B)',
+    artist: 'Late Night Tape',
+    bpm: 92,
+    camelot: '7B',
+    energy: 3,
+    mood: 'Chill',
+    leadStyle: 'bell',
+    swing: 0.15,
+    seed: 1212,
+    kickBaseFreq: 40,
+    kickPattern:  [0.85, 0, 0, 0,  0, 0, 0, 0.55,  0, 0, 0.8, 0,  0, 0, 0, 0],
+    snarePattern: [0, 0, 0, 0,  0.75, 0, 0, 0,  0, 0, 0, 0,  0.75, 0, 0, 0],
+    hatPattern:   [0.25, 0, 0.45, 0,  0.25, 0, 0.45, 0.2,  0.25, 0, 0.45, 0,  0.25, 0, 0.5, 0.2],
+    bassNotes:    [41, 0, 0, 0,  0, 0, 45, 0,  43, 0, 0, 0,  0, 0, 48, 0],
+    chordHits:    [1, 0, 0, 0,  0, 0, 0, 0,  1, 0, 0, 0,  0, 0, 0, 0],
+    chords:       [[53, 57, 60, 64], [57, 60, 64, 67], [55, 58, 62, 65], [60, 64, 67, 70]],
+    leadNotes:    [69, 0, 0, 72,  0, 74, 0, 0,  72, 0, 0, 69,  0, 65, 0, 0],
   },
 ];
 

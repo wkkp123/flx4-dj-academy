@@ -115,11 +115,10 @@ async function initApp() {
   renderPerformancePads(2);
   checkServerCapabilities();
 
-  // Initialize Offline/Lazy AudioContext for generating built-in practice tracks
+  // Initialize AudioContext and load first 4 tracks immediately for instant startup
   const tempCtx = engine.init();
 
-  // Generate and analyze 4 built-in practice groove tracks
-  for (const spec of DEMO_TRACK_SPECS) {
+  const addSpecToLibrary = (spec) => {
     const buffer = generateDemoBuffer(tempCtx, spec);
     const analysis = analyzeAudioBuffer(buffer, {
       bpm: spec.bpm,
@@ -135,12 +134,26 @@ async function initApp() {
       hotCues: new Array(8).fill(null),
       ...analysis,
     });
+  };
+
+  for (const spec of DEMO_TRACK_SPECS.slice(0, 4)) {
+    addSpecToLibrary(spec);
   }
 
   // Pre-load Deck 1 with Midnight Pulse so waveforms & smart recommendations are immediately alive
   loadTrackToDeck(state.library[0].id, 1);
   renderLibrary();
   updateLessonsUI();
+
+  // Lazily generate & analyze the remaining 8 genre tracks in the background without blocking UI
+  const remainingSpecs = DEMO_TRACK_SPECS.slice(4);
+  const loadNextDemo = (idx) => {
+    if (idx >= remainingSpecs.length) return;
+    addSpecToLibrary(remainingSpecs[idx]);
+    renderLibrary();
+    setTimeout(() => loadNextDemo(idx + 1), 25);
+  };
+  setTimeout(() => loadNextDemo(0), 60);
 
   // Start 60fps animation loop for waveforms, jogs, VU meters, and lesson progress
   requestAnimationFrame(animationLoop);
