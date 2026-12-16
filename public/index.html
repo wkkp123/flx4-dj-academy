@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLX4 DJ Academy — Pioneer DDJ-FLX4 Interactive Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Drop Overlay for Drag & Drop Audio Files -->
+  <div id="drop-overlay" class="drop-overlay hidden">
+    <div class="drop-box">
+      <div class="drop-icon">🎵</div>
+      <h2>여기에 음원 파일을 놓으세요!</h2>
+      <p>MP3 · WAV · M4A · FLAC · OGG 자동 BPM·파형·키·에너지 분석 후 라이브러리에 추가됩니다</p>
+    </div>
+  </div>
+
+  <!-- Top Studio Header -->
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-badge">DDJ-FLX4</span>
+      <div class="brand-text">
+        <h1>FLX4 DJ ACADEMY</h1>
+        <span class="brand-sub">AlphaTheta / Pioneer DJ 입문자 마스터 스튜디오</span>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <button id="btn-coach-mode" class="pill-btn active" title="버튼/노브를 클릭하거나 올리면 프로 DJ 코치가 설명해줍니다">
+        <span class="dot"></span>
+        <span>🎓 DJ 코치 모드 ON</span>
+      </button>
+      <button id="btn-lessons" class="pill-btn accent">
+        <span>📘 입문 레슨 (0/6)</span>
+      </button>
+      <button id="btn-midi" class="pill-btn">
+        <span>🎹 MIDI 연결</span>
+      </button>
+      <button id="btn-shortcuts" class="pill-btn subtle">
+        <span>⌨️ 단축키</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="studio-shell">
+    <!-- SECTION 1: Rekordbox-Style Dual 3-Band Colored Waveforms -->
+    <section class="waveform-bay" data-guide="waveform">
+      <div class="wf-deck-header wf-deck-1">
+        <div class="deck-meta">
+          <span class="deck-pill d1">DECK 1</span>
+          <span id="d1-title" class="track-title-bar">트랙을 로드하세요</span>
+          <span id="d1-key-badge" class="key-pill">--</span>
+          <span id="d1-energy-badge" class="energy-pill">--</span>
+        </div>
+        <div class="deck-readouts">
+          <span id="d1-time" class="mono">00:00.0</span>
+          <span class="sep">/</span>
+          <span id="d1-rem" class="mono dim">-00:00</span>
+          <span id="d1-bpm" class="bpm-readout d1">000.0</span>
+          <span class="bpm-unit">BPM</span>
+          <span id="d1-tempo-pct" class="tempo-pct mono">+0.0%</span>
+        </div>
+      </div>
+
+      <!-- Stacked Zoomed Dual Waveforms (for visual beatmatching!) -->
+      <div class="wf-zoom-stack">
+        <canvas id="wf-zoom-1" class="wf-canvas"></canvas>
+        <div class="wf-center-playhead"></div>
+        <canvas id="wf-zoom-2" class="wf-canvas"></canvas>
+      </div>
+
+      <!-- Clickable Full-Track Overview Bars -->
+      <div class="wf-overviews">
+        <div class="wf-overview-wrap">
+          <span class="ov-tag d1">1</span>
+          <canvas id="wf-ov-1" class="wf-ov-canvas" data-deck="1"></canvas>
+        </div>
+        <div class="wf-overview-wrap">
+          <span class="ov-tag d2">2</span>
+          <canvas id="wf-ov-2" class="wf-ov-canvas" data-deck="2"></canvas>
+        </div>
+      </div>
+
+      <div class="wf-deck-header wf-deck-2">
+        <div class="deck-meta">
+          <span class="deck-pill d2">DECK 2</span>
+          <span id="d2-title" class="track-title-bar">트랙을 로드하세요</span>
+          <span id="d2-key-badge" class="key-pill">--</span>
+          <span id="d2-energy-badge" class="energy-pill">--</span>
+        </div>
+        <div class="deck-readouts">
+          <span id="d2-time" class="mono">00:00.0</span>
+          <span class="sep">/</span>
+          <span id="d2-rem" class="mono dim">-00:00</span>
+          <span id="d2-bpm" class="bpm-readout d2">000.0</span>
+          <span class="bpm-unit">BPM</span>
+          <span id="d2-tempo-pct" class="tempo-pct mono">+0.0%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: DJ Master Coach Banner (Interactive Inspector OR Active Lesson) -->
+    <section id="coach-dock" class="coach-dock">
+      <div class="coach-avatar">🎧</div>
+      <div class="coach-body">
+        <div class="coach-top-row">
+          <span id="coach-badge" class="coach-tag">PRO DJ MENTOR</span>
+          <h3 id="coach-title">환영해, 미래의 DJ! 컨트롤러의 아무 버튼이나 눌러봐.</h3>
+          <div class="coach-actions">
+            <button id="btn-start-lesson" class="mini-btn primary">1강 레슨 시작하기 →</button>
+            <button id="btn-next-lesson" class="mini-btn success hidden">다음 레슨 →</button>
+          </div>
+        </div>
+        <p id="coach-desc" class="coach-desc">
+          <strong>코치 모드</strong>가 켜져 있어. 조그휠, EQ, Smart Fader, 퍼포먼스 패드 등 궁금한 기능을 클릭하거나 마우스를 올리면 프로 DJ의 실전 사용법을 바로 알려줄게!
+        </p>
+        <div id="coach-tip" class="coach-tip">
+          💡 <strong>실전 팁:</strong> 먼저 아래 라이브러리에서 <em>Midnight Pulse</em>의 <strong>LOAD 1</strong> 버튼을 눌러 Deck 1에 올려보자!
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Authentic Pioneer DDJ-FLX4 Hardware Controller -->
+    <section class="flx4-chassis">
+      <!-- LEFT DECK (DECK 1) -->
+      <div class="deck-unit deck-1">
+        <div class="deck-top-strip">
+          <div class="loop-mini-group" data-guide="beat-loop">
+            <span class="hw-label">AUTO LOOP</span>
+            <div class="btn-row">
+              <button class="hw-btn sm" data-action="loop" data-deck="1" data-beats="4" data-guide="beat-loop">4 BEAT</button>
+              <button class="hw-btn sm" data-action="loop-half" data-deck="1" data-guide="beat-loop">1/2X</button>
+              <button class="hw-btn sm" data-action="loop-double" data-deck="1" data-guide="beat-loop">2X</button>
+              <button class="hw-btn sm" data-action="loop-exit" data-deck="1" data-guide="beat-loop">EXIT</button>
+            </div>
+          </div>
+          <div class="sync-group">
+            <button class="hw-btn sync-btn" id="sync-1" data-action="sync" data-deck="1" data-guide="sync">BEAT SYNC</button>
+          </div>
+        </div>
+
+        <div class="deck-main-row">
+          <!-- Transport + Jog -->
+          <div class="jog-column">
+            <div class="jog-wheel" id="jog-1" data-deck="1" data-guide="jog">
+              <div class="jog-ring"></div>
+              <div class="jog-platter" id="jog-platter-1">
+                <div class="jog-marker"></div>
+                <div class="jog-center">
+                  <span class="jog-deck-num d1">1</span>
+                  <span class="jog-bpm-mini" id="jog-bpm-1">--</span>
+                  <span class="jog-state" id="jog-state-1">READY</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="nudge-row" data-guide="jog">
+              <button class="hw-btn xs" data-action="nudge-back" data-deck="1" data-guide="jog">◀ BEND -</button>
+              <button class="hw-btn xs" data-action="nudge-fwd" data-deck="1" data-guide="jog">BEND + ▶</button>
+            </div>
+
+            <div class="transport-row">
+              <button class="round-btn cue-btn" id="cue-1" data-deck="1" data-guide="cue">CUE</button>
+              <button class="round-btn play-btn" id="play-1" data-deck="1" data-guide="play">▶ / ❚❚</button>
+            </div>
+          </div>
+
+          <!-- Tempo Pitch Slider -->
+          <div class="tempo-column" data-guide="tempo">
+            <span class="hw-label">TEMPO</span>
+            <span class="tempo-sign">-</span>
+            <div class="fader-track vertical tempo-track">
+              <input type="range" id="tempo-1" class="v-slider tempo-slider" min="-16" max="16" step="0.1" value="0" data-deck="1" data-guide="tempo" />
+            </div>
+            <span class="tempo-sign">+</span>
+            <button class="hw-btn xs reset-tempo" data-action="reset-tempo" data-deck="1" data-guide="tempo">0%</button>
+          </div>
+        </div>
+
+        <!-- Performance Pads (8 Pads, 4 Modes) -->
+        <div class="pad-section">
+          <div class="pad-mode-bar" data-deck="1">
+            <button class="pad-mode-btn active" data-deck="1" data-mode="hotcue" data-guide="hot-cue">HOT CUE</button>
+            <button class="pad-mode-btn" data-deck="1" data-mode="loop" data-guide="beat-loop">BEAT LOOP</button>
+            <button class="pad-mode-btn" data-deck="1" data-mode="padfx" data-guide="pad-fx">PAD FX</button>
+            <button class="pad-mode-btn" data-deck="1" data-mode="sampler" data-guide="sampler">SAMPLER</button>
+          </div>
+          <div class="pad-grid" id="pads-1" data-deck="1"></div>
+        </div>
+      </div>
+
+      <!-- CENTER 2-CHANNEL MIXER (FLX4 SIGNATURE) -->
+      <div class="mixer-unit">
+        <div class="mixer-top-row">
+          <div class="master-knob-box">
+            <div class="knob-wrap" data-param="master" data-min="0" data-max="1.2" data-default="0.85" data-value="0.85" data-guide="trim">
+              <div class="knob sm"><div class="knob-indicator"></div></div>
+              <span class="hw-label">MASTER</span>
+            </div>
+          </div>
+
+          <!-- FLX4 Signature Smart Buttons -->
+          <div class="smart-signature-box">
+            <button id="btn-smart-fader" class="sig-btn" data-guide="smart-fader">
+              <span class="sig-led"></span>
+              <span>SMART FADER</span>
+            </button>
+            <button id="btn-smart-cfx" class="sig-btn" data-guide="smart-cfx">
+              <span class="sig-led"></span>
+              <span>SMART CFX</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2 Channels + Center VU Meters -->
+        <div class="mixer-channels">
+          <!-- CH 1 Strip -->
+          <div class="ch-strip">
+            <span class="ch-title d1">CH 1</span>
+            <div class="knob-wrap" data-deck="1" data-param="trim" data-min="0" data-max="2" data-default="1" data-value="1" data-guide="trim">
+              <div class="knob sm"><div class="knob-indicator"></div></div>
+              <span class="hw-label">TRIM</span>
+            </div>
+            <div class="knob-wrap" data-deck="1" data-param="eq-high" data-min="-1" data-max="1" data-default="0" data-value="0" data-guide="eq-high">
+              <div class="knob"><div class="knob-indicator"></div></div>
+              <span class="hw-label">HI</span>
+            </div>
+            <div class="knob-wrap" data-deck="1" data-param="eq-mid" data-min="-1" data-max="1" data-default="0" data-value="0" data-guide="eq-mid">
+              <div class="knob"><div class="knob-indicator"></div></div>
+              <span class="hw-label">MID</span>
+            </div>
+            <div class="knob-wrap" data-deck="1" data-param="eq-low" data-min="-1" data-max="1" data-default="0" data-value="0" data-guide="eq-low">
+              <div class="knob low-knob"><div class="knob-indicator"></div></div>
+              <span class="hw-label">LOW</span>
+            </div>
+            <div class="knob-wrap" data-deck="1" data-param="cfx" data-min="-1" data-max="1" data-default="0" data-value="0" data-guide="cfx">
+              <div class="knob cfx-knob"><div class="knob-indicator"></div></div>
+              <span class="hw-label cfx-label">CFX</span>
+            </div>
+          </div>
+
+          <!-- Center VU Meters + Beat FX -->
+          <div class="mixer-center-col">
+            <div class="vu-bay" data-guide="trim">
+              <div class="vu-bar"><div id="vu-1" class="vu-fill d1"></div></div>
+              <div class="vu-bar master-vu"><div id="vu-m" class="vu-fill master"></div></div>
+              <div class="vu-bar"><div id="vu-2" class="vu-fill d2"></div></div>
+            </div>
+            <div class="vu-labels">
+              <span>1</span><span>M</span><span>2</span>
+            </div>
+
+            <!-- Beat FX Mini Unit -->
+            <div class="beat-fx-box" data-guide="beat-fx">
+              <span class="hw-label fx-title">BEAT FX</span>
+              <select id="beat-fx-type" class="fx-select" data-guide="beat-fx">
+                <option value="echo">ECHO</option>
+                <option value="reverb">REVERB</option>
+                <option value="flanger">FLANGER</option>
+                <option value="roll">ROLL 1/4</option>
+              </select>
+              <div class="fx-ch-row">
+                <button class="fx-ch-btn" data-fxch="1" data-guide="beat-fx">1</button>
+                <button class="fx-ch-btn active" data-fxch="master" data-guide="beat-fx">M</button>
+                <button class="fx-ch-btn" data-fxch="2" data-guide="beat-fx">2</button>
+              </div>
+              <div class="knob-wrap" data-param="beat-fx-depth" data-min="0" data-max="1" data-default="0.55" data-value="0.55" data-guide="beat-fx">
+                <div class="knob sm"><div class="knob-indicator"></div></div>
+                <span class="hw-label">DEPTH</span>
+              </div>
+              <button id="btn-beat-fx-on" class="hw-btn fx-on-btn" data-guide="beat-fx">FX ON</button>
+            </div>
+          </div>
+
+          <!-- CH 2 Strip -->
+          <div class="ch-strip">
+            <span class="ch-title d2">CH 2</span>
+            <div class="knob-wrap" data-deck="2" data-param="trim" data-min="0" data-max="2" data-default="1" data-value="1" data-guide="trim">
+              <div class="knob sm"><div class="knob-indicator"></div></div>
+              <span class="hw-label">TRIM</span>
+            </div>
+            <div class="knob-wrap" data-deck="2" data-param="eq-high" data-min="-1" data-max="1" data-default="0" data-value="0" data-guide="eq-high">
+              <div class="knob"><div class="knob-indicator"></div></div>
+              <span class="hw-label">HI</span>
+            </div>
+            <div class="knob-wrap" data-deck="2" data-param="eq-mid" data-min="-1" data-max="1" data-default="0" data-value="0" data-guide="eq-mid">
+              <div class="knob"><div class="knob-indicator"></div></div>
+              <span class="hw-label">MID</span>
+            </div>
+            <div class="knob-wrap" data-deck="2" data-param="eq-low" data-min="-1" data-max="1" data-default="0" data-value="0" data-guide="eq-low">
+              <div class="knob low-knob"><div class="knob-indicator"></div></div>
+              <span class="hw-label">LOW</span>
+            </div>
+            <div class="knob-wrap" data-deck="2" data-param="cfx" data-min="-1" data-max="1" data-default="0" data-value="0" data-guide="cfx">
+              <div class="knob cfx-knob"><div class="knob-indicator"></div></div>
+              <span class="hw-label cfx-label">CFX</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Channel Faders -->
+        <div class="ch-faders-row">
+          <div class="ch-fader-wrap" data-guide="fader">
+            <input type="range" id="fader-1" class="v-slider ch-fader" min="0" max="1" step="0.01" value="0.85" data-deck="1" data-guide="fader" />
+            <span class="hw-label">CH 1</span>
+          </div>
+          <div class="ch-fader-wrap" data-guide="fader">
+            <input type="range" id="fader-2" class="v-slider ch-fader" min="0" max="1" step="0.01" value="0.85" data-deck="2" data-guide="fader" />
+            <span class="hw-label">CH 2</span>
+          </div>
+        </div>
+
+        <!-- Crossfader -->
+        <div class="crossfader-box" data-guide="crossfader">
+          <div class="xf-scale">
+            <span class="d1">DECK 1</span>
+            <span id="xf-smart-tag" class="xf-smart-tag hidden">✨ SMART FADER ACTIVE</span>
+            <span class="d2">DECK 2</span>
+          </div>
+          <input type="range" id="crossfader" class="h-slider crossfader-slider" min="-1" max="1" step="0.01" value="0" data-guide="crossfader" />
+        </div>
+      </div>
+
+      <!-- RIGHT DECK (DECK 2) -->
+      <div class="deck-unit deck-2">
+        <div class="deck-top-strip">
+          <div class="sync-group">
+            <button class="hw-btn sync-btn" id="sync-2" data-action="sync" data-deck="2" data-guide="sync">BEAT SYNC</button>
+          </div>
+          <div class="loop-mini-group" data-guide="beat-loop">
+            <span class="hw-label">AUTO LOOP</span>
+            <div class="btn-row">
+              <button class="hw-btn sm" data-action="loop" data-deck="2" data-beats="4" data-guide="beat-loop">4 BEAT</button>
+              <button class="hw-btn sm" data-action="loop-half" data-deck="2" data-guide="beat-loop">1/2X</button>
+              <button class="hw-btn sm" data-action="loop-double" data-deck="2" data-guide="beat-loop">2X</button>
+              <button class="hw-btn sm" data-action="loop-exit" data-deck="2" data-guide="beat-loop">EXIT</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="deck-main-row reverse">
+          <!-- Tempo Pitch Slider -->
+          <div class="tempo-column" data-guide="tempo">
+            <span class="hw-label">TEMPO</span>
+            <span class="tempo-sign">-</span>
+            <div class="fader-track vertical tempo-track">
+              <input type="range" id="tempo-2" class="v-slider tempo-slider" min="-16" max="16" step="0.1" value="0" data-deck="2" data-guide="tempo" />
+            </div>
+            <span class="tempo-sign">+</span>
+            <button class="hw-btn xs reset-tempo" data-action="reset-tempo" data-deck="2" data-guide="tempo">0%</button>
+          </div>
+
+          <!-- Transport + Jog -->
+          <div class="jog-column">
+            <div class="jog-wheel" id="jog-2" data-deck="2" data-guide="jog">
+              <div class="jog-ring"></div>
+              <div class="jog-platter" id="jog-platter-2">
+                <div class="jog-marker"></div>
+                <div class="jog-center">
+                  <span class="jog-deck-num d2">2</span>
+                  <span class="jog-bpm-mini" id="jog-bpm-2">--</span>
+                  <span class="jog-state" id="jog-state-2">READY</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="nudge-row" data-guide="jog">
+              <button class="hw-btn xs" data-action="nudge-back" data-deck="2" data-guide="jog">◀ BEND -</button>
+              <button class="hw-btn xs" data-action="nudge-fwd" data-deck="2" data-guide="jog">BEND + ▶</button>
+            </div>
+
+            <div class="transport-row">
+              <button class="round-btn cue-btn" id="cue-2" data-deck="2" data-guide="cue">CUE</button>
+              <button class="round-btn play-btn" id="play-2" data-deck="2" data-guide="play">▶ / ❚❚</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Performance Pads (8 Pads, 4 Modes) -->
+        <div class="pad-section">
+          <div class="pad-mode-bar" data-deck="2">
+            <button class="pad-mode-btn active" data-deck="2" data-mode="hotcue" data-guide="hot-cue">HOT CUE</button>
+            <button class="pad-mode-btn" data-deck="2" data-mode="loop" data-guide="beat-loop">BEAT LOOP</button>
+            <button class="pad-mode-btn" data-deck="2" data-mode="padfx" data-guide="pad-fx">PAD FX</button>
+            <button class="pad-mode-btn" data-deck="2" data-mode="sampler" data-guide="sampler">SAMPLER</button>
+          </div>
+          <div class="pad-grid" id="pads-2" data-deck="2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Track Importer + Analyzed Library + Smart Next-Track Recommender -->
+    <section class="library-panel">
+      <div class="import-bar" data-guide="url-import">
+        <div class="url-input-group">
+          <span class="input-icon">🔗</span>
+          <input
+            type="url"
+            id="url-input"
+            placeholder="유튜브 / 사운드클라우드 / 오디오(.mp3/.wav) 링크를 붙여넣고 Enter..."
+            autocomplete="off"
+          />
+          <button id="btn-import-url" class="action-btn primary">링크 불러오기 & 자동 분석</button>
+        </div>
+        <div class="file-input-group">
+          <input type="file" id="file-input" accept="audio/*" multiple hidden />
+          <button id="btn-add-files" class="action-btn">📂 로컬 음원 추가</button>
+          <span id="ytdlp-status" class="status-chip" title="URL 추출 도구 상태">확인 중...</span>
+        </div>
+      </div>
+
+      <div id="import-feedback" class="import-feedback hidden"></div>
+
+      <!-- Smart Next-Track Recommendation Toolbar -->
+      <div class="library-toolbar" data-guide="library-match">
+        <div class="lib-title-area">
+          <h2>📚 트랙 라이브러리 & 스마트 다음 곡 추천</h2>
+          <span id="match-reference" class="match-ref-pill">기준 트랙 없음 (곡을 데크에 올려보세요)</span>
+        </div>
+
+        <div class="match-controls">
+          <div class="mode-pills" id="match-mode-pills">
+            <button class="mode-pill active" data-match-mode="maintain">🎯 자연스럽게 유지</button>
+            <button class="mode-pill" data-match-mode="buildup">🔥 분위기 업</button>
+            <button class="mode-pill" data-match-mode="cooldown">🌙 차분하게 다운</button>
+          </div>
+          <button id="btn-sort-match" class="action-btn sm active">✨ 추천순 정렬</button>
+        </div>
+      </div>
+
+      <div class="library-table-wrap">
+        <table class="library-table">
+          <thead>
+            <tr>
+              <th>트랙 / 아티스트</th>
+              <th>파형 미리보기</th>
+              <th>BPM</th>
+              <th>키 (Camelot)</th>
+              <th>에너지 / 분위기</th>
+              <th>다음 곡 매칭 추천</th>
+              <th>데크 로드</th>
+            </tr>
+          </thead>
+          <tbody id="library-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lessons Drawer / Modal -->
+  <div id="lessons-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🎓 DJ 마스터 입문 커리큘럼 (6단계)</h2>
+        <button class="close-modal" data-close="lessons-modal">✕</button>
+      </div>
+      <p class="modal-sub">제자를 키우는 마음으로 준비한 실전 미션이야! 원하는 강의를 클릭하면 해당 버튼이 반짝이며 실시간으로 코칭해 줄게.</p>
+      <div id="lessons-list" class="lessons-list"></div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="shortcuts-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⌨️ 키보드 단축키</h2>
+        <button class="close-modal" data-close="shortcuts-modal">✕</button>
+      </div>
+      <div class="shortcuts-grid">
+        <div><kbd>Q</kbd> Deck 1 Play / Pause</div>
+        <div><kbd>P</kbd> Deck 2 Play / Pause</div>
+        <div><kbd>W</kbd> Deck 1 Cue</div>
+        <div><kbd>O</kbd> Deck 2 Cue</div>
+        <div><kbd>1</kbd>–<kbd>4</kbd> Deck 1 퍼포먼스 패드 1~4</div>
+        <div><kbd>7</kbd>–<kbd>0</kbd> Deck 2 퍼포먼스 패드 1~4</div>
+        <div><kbd>A</kbd> / <kbd>D</kbd> 크로스페이더 좌 / 우 이동</div>
+        <div><kbd>S</kbd> 크로스페이더 중앙 정렬</div>
+        <div><kbd>F</kbd> Smart Fader 토글</div>
+        <div><kbd>G</kbd> DJ 코치 모드 토글</div>
+        <div><kbd>Shift</kbd> + 패드 클릭 : Hot Cue 삭제</div>
+        <div>노브 더블클릭 : 기본값(12시) 초기화</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
