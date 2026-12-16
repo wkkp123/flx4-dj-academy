@@ -1,6 +1,7 @@
 /**
- * FLX4 DJ Academy — Pro DJ Mentor & Interactive Lesson System
- * Written in the voice of a master DJ mentoring a beginner step by step.
+ * FLX4 DJ Academy — Pro DJ Mentor & 3-Tier Interactive Curriculum
+ * Written in the voice of a world-class DJ mentoring an apprentice
+ * from Beginner -> Intermediate -> Advanced Headliner.
  */
 
 export const MENTOR_GUIDES = {
@@ -22,7 +23,7 @@ export const MENTOR_GUIDES = {
     title: '조그휠 (JOG WHEEL)',
     subtitle: '턴테이블처럼 스크래치하고 박자를 미세 조정하는 핵심 휠',
     what: 'LP 레코드판 역할을 하는 휠입니다. 마우스로 좌우로 드래그하면 곡을 앞뒤로 스크래치하거나 원하는 지점을 정밀하게 찾을 수 있어요.',
-    proTip: '두 곡을 섞다가 박자가 미세하게 어긋날 때, 아래쪽 `<` / `>` 버튼(피치 벤드)으로 살짝 밀어주거나 당겨주면 관객은 눈치채지 못하게 박자를 딱 맞출 수 있습니다.',
+    proTip: '두 곡을 섞다가 박자가 미세하게 어긋날 때, 아래쪽 `◀ BEND -` / `BEND + ▶` 버튼(피치 벤드)으로 살짝 밀어주거나 당겨주면 관객은 눈치채지 못하게 박자를 딱 맞출 수 있습니다.',
     tryNow: '조그휠 중앙을 마우스로 좌우로 쓱쓱 문질러 스크래치를 해보세요!',
   },
   'tempo': {
@@ -64,7 +65,7 @@ export const MENTOR_GUIDES = {
     title: 'EQ LOW (저음역대 / 베이스) ★필수★',
     subtitle: '킥 드럼과 베이스라인 — 디제잉 믹싱의 80%는 여기서 결정!',
     what: '가슴을 울리는 묵직한 저음(250Hz 이하)을 조절합니다.',
-    proTip: '절대 잊지 마세요: "두 곡의 LOW(베이스)를 동시에 12시에 두면 소리가 뭉개지고 지저분해진다!" 새 곡을 넣을 땐 LOW를 왼쪽 끝까지 깎고 들어온 뒤, 8마디나 16마디 첫 박에 두 데크의 LOW를 서로 맞바꾸는 "베이스 스왑(Bass Swap)"을 해보세요. 그게 진짜 클럽 믹싱입니다!',
+    proTip: '절대 잊지 마세요: "두 곡의 LOW(베이스)를 동시에 12시에 두면 소리가 뭉개지고 지저분해진다!" 새 곡을 넣을 땐 LOW를 왼쪽 끝까지 깎고 들어온 뒤, 8마디나 16마디 첫 박에 두 데크의 LOW를 서로 맞바꾸는 "베이스 스왑(Bass Swap)"을 해보세요.',
     tryNow: '재생 중인 곡의 LOW를 왼쪽 끝까지 돌렸다가 박자에 맞춰 12시로 탁 올려보세요!',
   },
   'cfx': {
@@ -85,7 +86,7 @@ export const MENTOR_GUIDES = {
     title: 'SMART FADER (DDJ-FLX4 시그니처) ★입문자 강추★',
     subtitle: '크로스페이더만 넘겨도 BPM·베이스·에코를 알아서 자동 믹싱!',
     what: '켜두면 크로스페이더를 왼쪽→오른쪽으로 미는 것만으로 ① 두 곡의 BPM이 자동으로 중간 속도로 부드럽게 변하고 ② 저음(Bass)이 자동으로 교체되며 ③ 나가는 곡에 은은한 에코가 걸립니다.',
-    proTip: 'BPM이 확 다른 곡(예: 124 BPM 하우스 → 96 BPM 칠 비트)을 자연스럽게 넘길 때 최고예요. 처음 디제잉을 배울 때 "매끄러운 전환이 어떤 소리인지" 귀로 익히는 데도 딱입니다.',
+    proTip: 'BPM이 확 다른 곡(예: 124 BPM 하우스 → 96 BPM 칠 비트)을 자연스럽게 넘길 때 최고예요.',
     tryNow: 'SMART FADER를 켜고 두 데크를 동시에 재생한 뒤 크로스페이더를 천천히 밀어보세요!',
   },
   'fader': {
@@ -113,14 +114,14 @@ export const MENTOR_GUIDES = {
     title: 'HOT CUE 패드 (8개)',
     subtitle: '곡의 하이라이트·드롭 지점을 북마크해서 즉시 점프!',
     what: '비어있는 패드를 누르면 현재 재생 위치가 저장됩니다. 저장된 패드를 다시 누르면 언제든 그 지점으로 순간이동해요. (Shift+클릭으로 삭제)',
-    proTip: '프로 DJ들의 국룰 세팅: 1번은 인트로 첫 박, 2번은 보컬 시작, 3번은 드롭 직전, 4번은 아웃트로! 이렇게 찍어두면 긴 곡도 핵심만 쏙쏙 골라 틀 수 있어요.',
+    proTip: '프로 DJ들의 국룰 세팅: 1번은 인트로 첫 박, 2번은 보컬 시작, 3번은 드롭 직전, 4번은 아웃트로!',
     tryNow: '곡이 흐를 때 패드 1번을 눌러 지점을 저장하고, 몇 초 뒤에 다시 1번을 눌러 점프해 보세요!',
   },
   'beat-loop': {
     title: 'BEAT LOOP 패드',
     subtitle: '1/4박 ~ 16박자 구간을 박자에 딱 맞게 무한 반복!',
     what: '분석된 BPM과 비트그리드에 맞춰 선택한 박자만큼 정확하게 구간 반복을 겁니다. 같은 버튼을 다시 누르거나 EXIT을 누르면 풀려요.',
-    proTip: '다음 곡을 섞을 시간이 부족할 때 아웃트로에 4박(4 Beat) 루프를 걸어두면 시간이 무한정 생겨서 여유롭게 믹싱할 수 있습니다. 1/2 → 1/4박으로 줄여가면 폭발적인 빌드업도 가능해요!',
+    proTip: '다음 곡을 섞을 시간이 부족할 때 아웃트로에 4박(4 Beat) 루프를 걸어두면 시간이 무한정 생겨서 여유롭게 믹싱할 수 있습니다.',
     tryNow: '재생 중에 "4 BEAT" 패드를 눌러 박자가 칼같이 반복되는 걸 들어보세요.',
   },
   'pad-fx': {
@@ -141,7 +142,7 @@ export const MENTOR_GUIDES = {
     title: '3밴드 컬러 파형 & 비트그리드',
     subtitle: '눈으로 소리의 색깔과 박자를 읽는 DJ의 레이더',
     what: '파형의 색깔이 주파수를 알려줍니다: 파랑/보라 = 저음(베이스·킥), 초록/노랑 = 중음(보컬·코드), 하늘/흰색 = 고음(하이햇). 빨간 세로선은 4박자 마디의 첫 박(다운비트)이에요!',
-    proTip: 'Deck 1과 Deck 2의 빨간선(마디선)이 위아래로 나란히 움직이면 두 곡의 박자가 완벽하게 맞았다는 뜻입니다. 파형이 얇아지는 구간(브레이크다운)이 다음 곡을 넣기 가장 좋은 타이밍이에요.',
+    proTip: 'Deck 1과 Deck 2의 빨간선(마디선)이 위아래로 나란히 움직이면 두 곡의 박자가 완벽하게 맞았다는 뜻입니다.',
     tryNow: '하단 미니 파형의 원하는 위치를 클릭하면 그 지점으로 바로 이동합니다.',
   },
   'library-match': {
@@ -160,65 +161,375 @@ export const MENTOR_GUIDES = {
   },
 };
 
+export const LESSON_TIERS = {
+  beginner: { label: '초급 (입문 기본기)', badge: 'BEGINNER', icon: '🟢' },
+  intermediate: { label: '중급 (클럽 실전 믹싱)', badge: 'INTERMEDIATE', icon: '🟡' },
+  advanced: { label: '고급 (헤드라이너 퍼포먼스)', badge: 'ADVANCED', icon: '🔴' },
+};
+
+/**
+ * 15-Lesson 3-Tier World-Class Pro DJ Curriculum.
+ * Each lesson has multi-step `steps[]` so the floating speech bubble
+ * dynamically jumps to the EXACT button/knob/fader the student needs to touch next!
+ */
 export const ACADEMY_LESSONS = [
+  // ==================== BEGINNER (초급 1~5강) ====================
   {
-    id: 'lesson-1',
-    step: 1,
-    title: '1강. 첫 트랙 올리고 재생하기',
-    coachIntro: '어서 와! 첫 수업은 가장 기본부터. 라이브러리에 분석된 곡 중 하나를 Deck 1에 올리고, 초록색 PLAY 버튼을 눌러 비트를 느껴보자.',
-    goal: 'Deck 1에 곡을 로드하고 PLAY 버튼을 눌러 재생하세요.',
-    highlightSelector: '[data-guide="play"][data-deck="1"]',
-    checkComplete: (state) => Boolean(state.deck1Track && state.deck1Playing),
-    completeMsg: '좋았어! 상단 파형이 흐르면서 빨간 마디선(4박자 첫 박)이 지나가는 게 보이지? 이게 디제잉의 출발점이야.',
+    id: 'beg-1',
+    tier: 'beginner',
+    num: 1,
+    title: '초급 1강. 첫 트랙 재생 & 비트그리드 읽기',
+    coachIntro: '반가워! 프로 DJ의 첫걸음은 비트를 눈과 귀로 동시에 읽는 거야. Deck 1에 올라간 곡을 재생해 보자.',
+    completeMsg: '좋았어! 상단 파형이 흐르면서 빨간 세로선(4박자 마디의 첫 박)이 지나가는 게 보이지? 모든 믹싱은 저 빨간선을 맞추는 데서 시작해.',
+    steps: [
+      {
+        selector: '#play-1',
+        bubbleTitle: 'Deck 1 PLAY 버튼',
+        bubbleText: '초록색 PLAY 버튼을 눌러 첫 번째 곡을 재생해 봐!',
+        done: (s) => Boolean(s.deck1Track && s.deck1Playing),
+      },
+    ],
   },
   {
-    id: 'lesson-2',
-    step: 2,
-    title: '2강. LOW EQ로 저음(베이스) 분리하기',
-    coachIntro: '디제잉의 절반은 LOW EQ야. 지금 나오는 Deck 1의 LOW 노브를 왼쪽으로 쭉 내려서 킥과 베이스가 빠지는 느낌을 직접 귀로 확인해 봐!',
-    goal: 'Deck 1이 재생 중인 상태에서 Deck 1의 LOW EQ 노브를 왼쪽(-50% 이하)으로 돌려보세요.',
-    highlightSelector: '[data-guide="eq-low"][data-deck="1"]',
-    checkComplete: (state) => state.deck1Playing && state.deck1EqLow <= -0.5,
-    completeMsg: '완벽해! 묵직한 저음이 싹 빠지고 멜로디랑 하이햇만 남았지? 두 곡을 섞을 때 이렇게 한쪽 저음을 비워줘야 소리가 안 뭉개져. 이제 더블클릭해서 12시로 돌려놔도 좋아!',
+    id: 'beg-2',
+    tier: 'beginner',
+    num: 2,
+    title: '초급 2강. CUE 버튼과 출발점 복귀',
+    coachIntro: '실제 DJ들은 곡을 틀기 전에 CUE 버튼으로 리듬을 타며 대기해. 재생 중에 CUE를 누르면 즉시 멈추면서 시작점으로 돌아가!',
+    completeMsg: '완벽해! 정지 상태에서 CUE를 "쿵-쿵-쿵" 3번 톡톡 치다가 4번째 박에 PLAY를 누르는 게 프로들의 "큐 탭핑"이야.',
+    steps: [
+      {
+        selector: '#play-1',
+        bubbleTitle: '1단계: 먼저 재생하기',
+        bubbleText: 'Deck 1이 멈춰 있다면 PLAY 버튼을 눌러 재생해 줘.',
+        done: (s) => s.deck1Playing || s.actions.cuePressed1,
+      },
+      {
+        selector: '#cue-1',
+        bubbleTitle: '2단계: CUE 버튼 누르기',
+        bubbleText: '노란색 CUE 버튼을 눌러 즉시 멈추고 시작점으로 돌아가 봐!',
+        done: (s) => s.actions.cuePressed1,
+      },
+    ],
   },
   {
-    id: 'lesson-3',
-    step: 3,
-    title: '3강. 추천 곡 로드 & Beat Sync 박자 맞추기',
-    coachIntro: '이제 두 번째 곡을 섞어볼 차례! 하단 라이브러리에서 BEST MATCH(추천 점수 높은 곡)를 Deck 2에 올리고, Deck 2의 SYNC → PLAY를 눌러 두 곡의 비트를 하나로 합쳐봐.',
-    goal: 'Deck 2에 곡을 로드하고 SYNC를 켠 뒤 Deck 2를 재생하세요.',
-    highlightSelector: '[data-guide="sync"][data-deck="2"]',
-    checkComplete: (state) => Boolean(state.deck2Track && state.deck2Sync && state.deck2Playing),
-    completeMsg: '기가 막히네! 상단 파형 두 개의 빨간선과 비트가 똑같은 속도로 나란히 흐르는 걸 봐. 이게 바로 비트매칭이야!',
+    id: 'beg-3',
+    tier: 'beginner',
+    num: 3,
+    title: '초급 3강. LOW EQ로 저음(베이스) 분리하기',
+    coachIntro: '디제잉 믹싱의 80%는 LOW EQ야. 킥과 베이스가 빠지면 소리가 어떻게 변하는지 직접 귀로 느껴보자!',
+    completeMsg: '바로 그거야! 저음이 싹 빠지고 멜로디와 하이햇만 남았지? 두 곡을 겹칠 때 한쪽 저음을 비워둬야 소리가 절대 안 뭉개져. (더블클릭하면 12시로 복구!)',
+    steps: [
+      {
+        selector: '#play-1',
+        bubbleTitle: '1단계: Deck 1 재생',
+        bubbleText: '먼저 Deck 1의 PLAY 버튼을 눌러 음악이 나오게 해줘.',
+        done: (s) => s.deck1Playing,
+      },
+      {
+        selector: '.knob-wrap[data-deck="1"][data-param="eq-low"]',
+        bubbleTitle: '2단계: CH 1 LOW 노브 깎기',
+        bubbleText: '이 LOW 노브를 마우스로 누른 채 아래로 쭉 드래그해서 왼쪽(-50% 이하)으로 돌려봐!',
+        done: (s) => s.deck1Playing && s.deck1EqLow <= -0.5,
+      },
+    ],
   },
   {
-    id: 'lesson-4',
-    step: 4,
-    title: '4강. FLX4 시그니처 Smart Fader 믹싱',
-    coachIntro: 'DDJ-FLX4의 필살기를 써볼 시간이야! 중앙의 SMART FADER를 켜고, 크로스페이더를 왼쪽에서 오른쪽(Deck 2 방향)으로 천천히 밀어봐. BPM·베이스·에코가 자동으로 섞일 거야.',
-    goal: 'SMART FADER를 켜고 크로스페이더를 오른쪽(+0.6 이상)으로 넘겨보세요.',
-    highlightSelector: '[data-guide="smart-fader"]',
-    checkComplete: (state) => state.smartFader && state.crossfader >= 0.6,
-    completeMsg: '와, 방금 전환 들었어?! 크로스페이더 하나만 넘겼는데 BPM과 저음이 자연스럽게 넘어갔지! 이제 기본 믹싱 감각이 잡혔어.',
+    id: 'beg-4',
+    tier: 'beginner',
+    num: 4,
+    title: '초급 4강. 추천 곡 로드 & Beat Sync 박자 맞추기',
+    coachIntro: '이제 두 곡을 하나로 합쳐볼 차례! 라이브러리에서 BEST MATCH 곡을 Deck 2에 올리고 Beat Sync로 박자를 칼같이 맞춰보자.',
+    completeMsg: '기가 막히네! 상단 파형 두 개의 빨간 마디선이 똑같은 속도로 나란히 흐르는 걸 봐. 이게 바로 비트매칭이야!',
+    steps: [
+      {
+        selector: '.load-btn.d2',
+        bubbleTitle: '1단계: 추천 곡을 Deck 2에 로드',
+        bubbleText: '라이브러리 맨 위 추천 곡의 주황색 [LOAD 2] 버튼을 눌러봐!',
+        done: (s) => Boolean(s.deck2Track),
+      },
+      {
+        selector: '#sync-2',
+        bubbleTitle: '2단계: BEAT SYNC 켜기',
+        bubbleText: 'Deck 2의 파란색 [BEAT SYNC] 버튼을 눌러 Deck 1과 BPM·박자를 똑같이 맞춰!',
+        done: (s) => Boolean(s.deck2Track && s.deck2Sync),
+      },
+      {
+        selector: '#play-2',
+        bubbleTitle: '3단계: Deck 2 재생하기',
+        bubbleText: '이제 Deck 2의 PLAY 버튼을 눌러 두 곡의 비트가 하나가 되는 걸 들어봐!',
+        done: (s) => Boolean(s.deck2Track && s.deck2Sync && s.deck2Playing),
+      },
+    ],
   },
   {
-    id: 'lesson-5',
-    step: 5,
-    title: '5강. Smart CFX로 클럽 빌드업 만들기',
-    coachIntro: '관객의 텐션을 끌어올려 볼까? 중앙의 SMART CFX를 켜고, 재생 중인 데크의 CFX 노브를 오른쪽(High-Pass + Echo)으로 돌려봐!',
-    goal: 'SMART CFX를 켜고 아무 데크의 CFX 노브를 +0.35 이상(또는 -0.35 이하)으로 돌려보세요.',
-    highlightSelector: '[data-guide="smart-cfx"]',
-    checkComplete: (state) => state.smartCfx && (Math.abs(state.deck1Cfx) >= 0.35 || Math.abs(state.deck2Cfx) >= 0.35),
-    completeMsg: '바로 그 소리야! 필터가 열리면서 에코가 쫙 깔리지? 드롭 직전에 올렸다가 첫 박에 12시로 확 풀면 무대가 뒤집어져!',
+    id: 'beg-5',
+    tier: 'beginner',
+    num: 5,
+    title: '초급 5강. FLX4 시그니처 Smart Fader 믹싱',
+    coachIntro: '초급 졸업 미션! DDJ-FLX4의 필살기 Smart Fader를 켜고 크로스페이더만 넘겨서 BPM·베이스·에코가 자동으로 섞이는 마법을 체험해 봐.',
+    completeMsg: '축하해, 초급 과정 완전 정복! 🎉 이제 중급에서는 Smart Fader 없이 프로 DJ처럼 직접 손으로 믹싱하는 기술을 배워볼 거야!',
+    steps: [
+      {
+        selector: '#btn-smart-fader',
+        bubbleTitle: '1단계: SMART FADER 켜기',
+        bubbleText: '믹서 상단의 [SMART FADER] 버튼을 눌러 파란 불을 켜봐!',
+        done: (s) => s.smartFader,
+      },
+      {
+        selector: '#crossfader',
+        bubbleTitle: '2단계: 크로스페이더 넘기기',
+        bubbleText: '이 크로스페이더를 오른쪽(Deck 2 쪽)으로 천천히 끝까지 밀어봐!',
+        done: (s) => s.smartFader && s.crossfader >= 0.6,
+      },
+    ],
+  },
+
+  // ==================== INTERMEDIATE (중급 1~5강) ====================
+  {
+    id: 'int-1',
+    tier: 'intermediate',
+    num: 1,
+    title: '중급 1강. 클럽 표준 기술 — 수동 베이스 스왑 (Bass Swap)',
+    coachIntro: '진짜 프로 DJ는 Smart Fader 대신 손으로 직접 저음을 바꿔치기해! 두 곡을 중앙에서 같이 틀고, Deck 2 저음을 뺀 뒤 Deck 1과 맞바꿔 보자.',
+    completeMsg: '와, 진짜 클럽 DJ 같은데?! 한쪽 저음을 빼고 반대쪽 저음을 탁 올리는 순간 그루브가 매끄럽게 넘어가는 그 맛! 이게 전 세계 클럽의 표준 믹싱이야.',
+    steps: [
+      {
+        selector: '#btn-smart-fader',
+        bubbleTitle: '1단계: SMART FADER 끄기',
+        bubbleText: '직접 수동으로 섞어볼 거니까 SMART FADER가 켜져 있다면 눌러서 꺼줘!',
+        done: (s) => !s.smartFader,
+      },
+      {
+        selector: '#crossfader',
+        bubbleTitle: '2단계: 크로스페이더 중앙 배치',
+        bubbleText: '두 곡이 동시에 들리게 크로스페이더를 가운데(중앙 부근)로 맞춰줘!',
+        done: (s) => !s.smartFader && Math.abs(s.crossfader) <= 0.35,
+      },
+      {
+        selector: '.knob-wrap[data-deck="2"][data-param="eq-low"]',
+        bubbleTitle: '3단계: Deck 2 LOW 먼저 깎기',
+        bubbleText: 'CH 2의 LOW 노브를 아래로 드래그해서 왼쪽(-60% 이하)으로 깎아 대기시켜 줘!',
+        done: (s) => s.actions.bassSwapPrepared,
+      },
+      {
+        selector: '.knob-wrap[data-deck="1"][data-param="eq-low"]',
+        bubbleTitle: '4단계: 베이스 스왑! (CH 1 LOW 빼고 CH 2 LOW 복구)',
+        bubbleText: '이제 CH 1 LOW를 왼쪽으로 빼고, CH 2 LOW는 더블클릭해서 12시로 탁 올려봐!',
+        done: (s) => s.actions.bassSwapPrepared && s.deck1EqLow <= -0.45 && s.deck2EqLow >= -0.15,
+      },
+    ],
   },
   {
-    id: 'lesson-6',
-    step: 6,
-    title: '6강. Hot Cue로 원하는 구간 찍고 점프하기',
-    coachIntro: '마지막 졸업 미션! 퍼포먼스 패드가 HOT CUE 모드일 때 패드 1번을 눌러 지점을 저장하고, 다시 한 번 눌러서 그 지점으로 순간이동해 봐.',
-    goal: '아무 데크에서 Hot Cue 패드 1개를 저장한 뒤 다시 눌러 점프하세요.',
-    highlightSelector: '.pad-grid[data-deck="1"] .perf-pad[data-index="0"]',
-    checkComplete: (state) => state.hotCueJumped,
-    completeMsg: '축하해, 입문 코스 전 과정을 마스터했어! 🎉 이제 마음에 드는 링크나 음원 파일을 넣어서 너만의 DJ 세트를 자유롭게 만들어 봐!',
+    id: 'int-2',
+    tier: 'intermediate',
+    num: 2,
+    title: '중급 2강. Smart CFX로 클럽 빌드업 & 드롭 터뜨리기',
+    coachIntro: '관객들이 팔을 들게 만드는 빌드업 기술! Smart CFX를 켜고 노브를 올려 텐션을 끝까지 끌어올렸다가, 박자에 맞춰 12시로 탁 풀어보자.',
+    completeMsg: '소름 돋지 않아?! 하이패스 필터 + 에코로 공중에 붕 띄웠다가 12시로 딱 내리는 순간 베이스가 쾅 터지는 게 바로 프로의 드롭 연출이야.',
+    steps: [
+      {
+        selector: '#btn-smart-cfx',
+        bubbleTitle: '1단계: SMART CFX 켜기',
+        bubbleText: '믹서 상단의 [SMART CFX] 버튼을 눌러 복합 이펙트를 활성화해 줘!',
+        done: (s) => s.smartCfx,
+      },
+      {
+        selector: '.knob-wrap[data-deck="1"][data-param="cfx"]',
+        bubbleTitle: '2단계: CFX 노브로 텐션 올리기',
+        bubbleText: 'CH 1의 파란 테두리 CFX 노브를 위로 드래그해서 오른쪽(+40% 이상)으로 돌려봐!',
+        done: (s) => s.actions.cfxBuildDone,
+      },
+      {
+        selector: '.knob-wrap[data-deck="1"][data-param="cfx"]',
+        bubbleTitle: '3단계: 드롭! 노브 더블클릭으로 12시 복귀',
+        bubbleText: '박자에 맞춰 방금 돌린 CFX 노브를 더블클릭해서 12시로 탁 풀어봐!',
+        done: (s) => s.actions.cfxBuildDone && Math.abs(s.deck1Cfx) <= 0.12,
+      },
+    ],
+  },
+  {
+    id: 'int-3',
+    tier: 'intermediate',
+    num: 3,
+    title: '중급 3강. Auto Loop 쪼개기 빌드업 (4박 → 2박 → 탈출)',
+    coachIntro: '곡이 끝나가서 시간이 부족하거나 드롭 직전에 긴장감을 주고 싶을 때, 4박 루프를 걸고 1/2X로 점점 잘게 쪼개는 건 프로의 필수 무기야!',
+    completeMsg: '완벽한 루프 컨트롤! 4박 → 2박 → 1박 → 1/2박으로 쪼개다가 드롭 첫 박에 EXIT을 누르면 클럽 전체가 환호해.',
+    steps: [
+      {
+        selector: '[data-action="loop"][data-deck="1"]',
+        bubbleTitle: '1단계: 4 BEAT 루프 걸기',
+        bubbleText: 'Deck 1 상단의 [4 BEAT] 버튼을 눌러 4박자 구간 반복을 걸어봐!',
+        done: (s) => s.actions.loopStarted1,
+      },
+      {
+        selector: '[data-action="loop-half"][data-deck="1"]',
+        bubbleTitle: '2단계: 1/2X로 루프 쪼개기',
+        bubbleText: '바로 옆 [1/2X] 버튼을 눌러 루프 길이를 절반(2박)으로 쪼개봐! (두 번 누르면 1박!)',
+        done: (s) => s.actions.loopHalved1,
+      },
+      {
+        selector: '[data-action="loop-exit"][data-deck="1"]',
+        bubbleTitle: '3단계: EXIT으로 루프 탈출',
+        bubbleText: '박자에 맞춰 [EXIT] 버튼을 눌러 루프를 풀고 자연스럽게 이어가 봐!',
+        done: (s) => s.actions.loopHalved1 && !s.deck1LoopActive,
+      },
+    ],
+  },
+  {
+    id: 'int-4',
+    tier: 'intermediate',
+    num: 4,
+    title: '중급 4강. Beat FX "에코 아웃 (Echo Out)" 퇴장술',
+    coachIntro: '곡을 끝낼 때 페이더만 내리면 소리가 뚝 끊겨서 어색해. BEAT FX의 ECHO를 켜고 채널 페이더를 내리면 메아리만 은은하게 남으며 프로처럼 퇴장할 수 있어!',
+    completeMsg: '아주 세련된 퇴장이야! 에코 아웃은 BPM이 완전히 다른 장르(예: 하우스 → 힙합)로 넘어갈 때도 치트키처럼 쓰여.',
+    steps: [
+      {
+        selector: '#btn-beat-fx-on',
+        bubbleTitle: '1단계: BEAT FX (ECHO) 켜기',
+        bubbleText: '중앙 믹서의 [FX ON] 버튼을 눌러 ECHO 이펙트를 켜줘!',
+        done: (s) => s.beatFxOn,
+      },
+      {
+        selector: '#fader-1',
+        bubbleTitle: '2단계: CH 1 페이더 내려서 에코 아웃',
+        bubbleText: 'CH 1 볼륨 페이더를 아래(20% 이하)로 쓱 내려 메아리가 남는 소리를 들어봐!',
+        done: (s) => s.beatFxOn && s.deck1Fader <= 0.25,
+      },
+    ],
+  },
+  {
+    id: 'int-5',
+    tier: 'intermediate',
+    num: 5,
+    title: '중급 5강. 하모닉 선곡 & 분위기 업(Build Up) 플로우',
+    coachIntro: '좋은 DJ는 기술보다 선곡이야! 클럽 열기를 끌어올릴 때는 스마트 추천의 "분위기 업" 모드로 키(Camelot)와 에너지가 올라가는 곡을 골라야 해.',
+    completeMsg: '중급 과정 마스터 완료! 🟡 이제 너는 기술과 선곡을 모두 갖춘 클럽 레디 DJ야. 마지막 고급 과정에서 헤드라이너 퍼포먼스를 완성해 보자!',
+    steps: [
+      {
+        selector: '[data-match-mode="buildup"]',
+        bubbleTitle: '1단계: "분위기 업" 추천 모드 켜기',
+        bubbleText: '라이브러리의 [🔥 분위기 업] 버튼을 눌러 에너지를 올릴 다음 곡을 찾아봐!',
+        done: (s) => s.matchMode === 'buildup',
+      },
+      {
+        selector: '.load-btn.d2',
+        bubbleTitle: '2단계: 추천된 에너지 업 곡 로드',
+        bubbleText: '새로 정렬된 추천 1순위 곡의 [LOAD 2] 버튼을 눌러 Deck 2에 올려봐!',
+        done: (s) => s.matchMode === 'buildup' && s.actions.loadedInBuildup,
+      },
+    ],
+  },
+
+  // ==================== ADVANCED (고급 1~5강) ====================
+  {
+    id: 'adv-1',
+    tier: 'advanced',
+    num: 1,
+    title: '고급 1강. Hot Cue 저글링 & 하이라이트 점프',
+    coachIntro: '이제 퍼포먼스 영역이야! Hot Cue 1번과 2번에 서로 다른 지점을 찍어두고 리듬에 맞춰 번갈아 점프하는 "톤 플레이 / 큐 저글링"을 해보자.',
+    completeMsg: '리듬감 살아있네! 실전에서는 1번=인트로, 2번=보컬, 3번=드롭에 찍어두면 지루한 구간을 순식간에 건너뛰고 하이라이트만 연달아 터뜨릴 수 있어.',
+    steps: [
+      {
+        selector: '.pad-mode-btn[data-deck="1"][data-mode="hotcue"]',
+        bubbleTitle: '1단계: HOT CUE 모드 선택',
+        bubbleText: 'Deck 1 퍼포먼스 패드가 [HOT CUE] 모드인지 확인해 줘.',
+        done: (s) => s.padMode1 === 'hotcue',
+      },
+      {
+        selector: '#pads-1 .perf-pad[data-index="0"]',
+        bubbleTitle: '2단계: CUE 1번 찍기 & 점프',
+        bubbleText: '패드 1번을 눌러 지점을 저장하고, 잠시 뒤 다시 눌러 점프해 봐!',
+        done: (s) => s.actions.hotCueCount >= 1 && s.actions.hotCueJumped,
+      },
+      {
+        selector: '#pads-1 .perf-pad[data-index="1"]',
+        bubbleTitle: '3단계: CUE 2번 추가 저장',
+        bubbleText: '다른 지점에서 패드 2번도 눌러 두 번째 북마크를 찍어봐!',
+        done: (s) => s.actions.hotCueCount >= 2 && s.actions.hotCueJumped,
+      },
+    ],
+  },
+  {
+    id: 'adv-2',
+    tier: 'advanced',
+    num: 2,
+    title: '고급 2강. Pad FX 원터치 브레이크 연출',
+    coachIntro: '노브를 돌릴 시간조차 없을 때 쓰는 헤드라이너의 무기, PAD FX! 누르고 있는 동안만 이펙트가 걸리고 손을 떼면 칼같이 원래 비트로 돌아와.',
+    completeMsg: '크으, 타이밍 끝내주네! 드롭 바로 전 1박자 동안 VINYL BRAKE나 ECHO 1/4을 짧게 쳤다가 딱 놓으면 관객들이 열광해.',
+    steps: [
+      {
+        selector: '.pad-mode-btn[data-deck="1"][data-mode="padfx"]',
+        bubbleTitle: '1단계: PAD FX 모드로 전환',
+        bubbleText: 'Deck 1 패드 바에서 [PAD FX] 탭을 클릭해 줘!',
+        done: (s) => s.padMode1 === 'padfx',
+      },
+      {
+        selector: '#pads-1 .perf-pad[data-index="4"]',
+        bubbleTitle: '2단계: PAD FX 꾹 눌렀다 떼기',
+        bubbleText: '[VINYL BRAKE] (또는 아무 PAD FX 패드)를 1초간 꾹 눌렀다가 손을 떼어봐!',
+        done: (s) => s.actions.padFxUsed,
+      },
+    ],
+  },
+  {
+    id: 'adv-3',
+    tier: 'advanced',
+    num: 3,
+    title: '고급 3강. Sync 없이 수동 BPM & 피치 벤드 매칭',
+    coachIntro: '진짜 마스터는 SYNC 버튼이 고장 나도 귀와 손으로 박자를 맞춰! TEMPO 슬라이더로 속도를 직접 조절하고 BEND 버튼으로 박자를 미세 정렬해 보자.',
+    completeMsg: '대단해! 수동 피치 조절 + 피치 벤드(Nudge)까지 감을 잡았으니 이제 어떤 클럽 CDJ 장비 앞에 서도 당황하지 않을 거야.',
+    steps: [
+      {
+        selector: '#tempo-2',
+        bubbleTitle: '1단계: TEMPO 슬라이더 수동 조절',
+        bubbleText: 'Deck 2의 TEMPO 슬라이더를 위나 아래로 움직여 BPM을 ±2% 이상 직접 바꿔봐!',
+        done: (s) => Math.abs(s.deck2TempoPct) >= 2.0,
+      },
+      {
+        selector: '[data-action="nudge-fwd"][data-deck="2"]',
+        bubbleTitle: '2단계: 피치 벤드(Nudge) 미세 조정',
+        bubbleText: '[BEND + ▶] 또는 [◀ BEND -] 버튼을 짧게 눌러 박자를 살짝 밀고 당겨봐!',
+        done: (s) => Math.abs(s.deck2TempoPct) >= 2.0 && s.actions.nudged,
+      },
+    ],
+  },
+  {
+    id: 'adv-4',
+    tier: 'advanced',
+    num: 4,
+    title: '고급 4강. 조그휠 베이비 스크래치 (Baby Scratch)',
+    coachIntro: '턴테이블의 꽃, 스크래치 입문! 조그휠 중앙을 마우스로 잡고 좌우로 리듬감 있게 쓱-쓱 문질러서 "위키-위키" 사운드를 만들어 보자.',
+    completeMsg: '오, 손목 스냅이 예사롭지 않은데?! 첫 박자 킥이나 보컬 첫 음절 위에서 앞뒤로 2번 문질렀다가 박자에 맞춰 탁 놓으면 완벽한 스크래치 인트로가 돼!',
+    steps: [
+      {
+        selector: '#jog-1',
+        bubbleTitle: '조그휠 좌우로 스크래치!',
+        bubbleText: 'Deck 1 조그휠을 마우스로 누른 채 왼쪽↔오른쪽으로 쓱쓱 문질러 봐!',
+        done: (s) => s.actions.scratched >= 18,
+      },
+    ],
+  },
+  {
+    id: 'adv-5',
+    tier: 'advanced',
+    num: 5,
+    title: '고급 5강. 헤드라이너 파이널 — 샘플러 드롭 피날레',
+    coachIntro: '마지막 졸업 무대야! SAMPLER 모드로 전환해서 클럽 피크타임에 RISER나 AIRHORN을 얹어 무대를 폭발시켜 보자!',
+    completeMsg: '🏆 전설의 탄생! 초급·중급·고급 15강을 모두 졸업했어! 이제 너는 FLX4의 모든 기능을 자유자재로 다루는 진짜 DJ야. 마음에 드는 음악을 넣고 너만의 세트를 펼쳐봐!',
+    steps: [
+      {
+        selector: '.pad-mode-btn[data-deck="1"][data-mode="sampler"]',
+        bubbleTitle: '1단계: SAMPLER 모드로 전환',
+        bubbleText: 'Deck 1 패드 바에서 [SAMPLER] 탭을 클릭해 줘!',
+        done: (s) => s.padMode1 === 'sampler',
+      },
+      {
+        selector: '#pads-1 .perf-pad[data-index="3"]',
+        bubbleTitle: '2단계: RISER / AIRHORN 발사!',
+        bubbleText: '[RISER] (또는 [AIRHORN]) 패드를 눌러 피날레를 장식해 봐!',
+        done: (s) => s.actions.samplerTriggered,
+      },
+    ],
   },
 ];

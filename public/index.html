@@ -32,7 +32,7 @@
         <span>🎓 DJ 코치 모드 ON</span>
       </button>
       <button id="btn-lessons" class="pill-btn accent">
-        <span>📘 입문 레슨 (0/6)</span>
+        <span>📘 레슨 커리큘럼 (0/15)</span>
       </button>
       <button id="btn-midi" class="pill-btn">
         <span>🎹 MIDI 연결</span>
@@ -108,8 +108,9 @@
           <span id="coach-badge" class="coach-tag">PRO DJ MENTOR</span>
           <h3 id="coach-title">환영해, 미래의 DJ! 컨트롤러의 아무 버튼이나 눌러봐.</h3>
           <div class="coach-actions">
-            <button id="btn-start-lesson" class="mini-btn primary">1강 레슨 시작하기 →</button>
+            <button id="btn-start-lesson" class="mini-btn primary">초급 1강 시작하기 →</button>
             <button id="btn-next-lesson" class="mini-btn success hidden">다음 레슨 →</button>
+            <button id="btn-exit-lesson" class="mini-btn hidden">레슨 종료</button>
           </div>
         </div>
         <p id="coach-desc" class="coach-desc">
@@ -450,14 +451,29 @@
 
   <!-- Lessons Drawer / Modal -->
   <div id="lessons-modal" class="modal hidden">
-    <div class="modal-card">
+    <div class="modal-card lessons-modal-card">
       <div class="modal-header">
-        <h2>🎓 DJ 마스터 입문 커리큘럼 (6단계)</h2>
+        <h2>🎓 월드클래스 DJ 마스터 커리큘럼 (초급 · 중급 · 고급 15강)</h2>
         <button class="close-modal" data-close="lessons-modal">✕</button>
       </div>
-      <p class="modal-sub">제자를 키우는 마음으로 준비한 실전 미션이야! 원하는 강의를 클릭하면 해당 버튼이 반짝이며 실시간으로 코칭해 줄게.</p>
+      <p class="modal-sub">제자를 헤드라이너까지 키우는 실전 3단계 코스야! 강의를 고르면 지금 눌러야 할 정확한 버튼 옆에 말풍선이 딱 붙어서 실시간으로 코칭해 줄게.</p>
+      <div class="lesson-tier-tabs" id="lesson-tier-tabs">
+        <button class="tier-tab active" data-tier="beginner">🟢 초급 <span id="tier-count-beginner">0/5</span></button>
+        <button class="tier-tab" data-tier="intermediate">🟡 중급 <span id="tier-count-intermediate">0/5</span></button>
+        <button class="tier-tab" data-tier="advanced">🔴 고급 <span id="tier-count-advanced">0/5</span></button>
+      </div>
       <div id="lessons-list" class="lessons-list"></div>
     </div>
+  </div>
+
+  <!-- Floating Target Speech Bubble Callout -->
+  <div id="lesson-callout" class="lesson-callout hidden" role="status" aria-live="polite">
+    <div class="callout-header">
+      <span id="callout-step-pill" class="callout-step-pill">STEP 1/2</span>
+      <strong id="callout-title">여기를 눌러봐!</strong>
+    </div>
+    <p id="callout-text" class="callout-text"></p>
+    <div id="callout-arrow" class="callout-arrow"></div>
   </div>
 
   <!-- Keyboard Shortcuts Modal -->

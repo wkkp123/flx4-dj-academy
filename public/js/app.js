@@ -7,7 +7,7 @@
 import { FLX4AudioEngine } from './audio-engine.js';
 import { analyzeAudioBuffer, computeTrackMatch } from './analyzer.js';
 import { DEMO_TRACK_SPECS, generateDemoBuffer } from './demo-tracks.js';
-import { MENTOR_GUIDES, ACADEMY_LESSONS } from './mentor.js';
+import { MENTOR_GUIDES, ACADEMY_LESSONS, LESSON_TIERS } from './mentor.js';
 import { FLX4MidiController } from './midi.js';
 
 const engine = new FLX4AudioEngine();
@@ -19,11 +19,41 @@ const state = {
   matchMode: 'maintain', // maintain | buildup | cooldown
   sortByMatch: true,
   coachMode: true,
-  activeLessonIdx: null, // 0..5 or null
+  activeLessonIdx: null, // 0..14 or null
+  activeLessonStepIdx: -1,
+  activeTierTab: 'beginner',
   completedLessons: new Set(),
-  hotCueJumped: false,
+  lessonActions: {
+    cuePressed1: false,
+    bassSwapPrepared: false,
+    cfxBuildDone: false,
+    loopStarted1: false,
+    loopHalved1: false,
+    loadedInBuildup: false,
+    hotCueJumped: false,
+    padFxUsed: false,
+    nudged: false,
+    scratched: 0,
+    samplerTriggered: false,
+  },
   jogAngle: { 1: 0, 2: 0 },
 };
+
+function resetLessonActions() {
+  state.lessonActions = {
+    cuePressed1: false,
+    bassSwapPrepared: false,
+    cfxBuildDone: false,
+    loopStarted1: false,
+    loopHalved1: false,
+    loadedInBuildup: false,
+    hotCueJumped: false,
+    padFxUsed: false,
+    nudged: false,
+    scratched: 0,
+    samplerTriggered: false,
+  };
+}
 
 const PAD_FX_LIST = [
   { id: 'echo-half', label: 'ECHO 1/2', sub: 'BEAT' },
@@ -150,6 +180,10 @@ function loadTrackToDeck(trackId, deckId) {
   document.getElementById(`d${deckId}-key-badge`).textContent = `${track.camelot} (${track.key})`;
   document.getElementById(`d${deckId}-energy-badge`).textContent = `⚡ E${track.energy} · ${track.mood}`;
   document.getElementById(`sync-${deckId}`).classList.remove('active');
+
+  if (deckId === 2 && state.matchMode === 'buildup') {
+    state.lessonActions.loadedInBuildup = true;
+  }
 
   renderPerformancePads(deckId);
   renderLibrary();
@@ -330,6 +364,8 @@ function bindHardwareControls() {
       engine.ensureResumed();
       engine.decks[deckId].cuePress();
       cueBtn.classList.add('active');
+      if (deckId === 1) state.lessonActions.cuePressed1 = true;
+      checkActiveLesson();
     });
     const endCue = () => {
       engine.decks[deckId].cueRelease();
@@ -344,6 +380,7 @@ function bindHardwareControls() {
       engine.ensureResumed();
       engine.decks[deckId].setTempoPercent(parseFloat(tempoSlider.value));
       document.getElementById(`sync-${deckId}`).classList.remove('active');
+      checkActiveLesson();
     });
 
     // Channel Fader
@@ -351,6 +388,7 @@ function bindHardwareControls() {
     fader.addEventListener('input', () => {
       engine.ensureResumed();
       engine.decks[deckId].setFader(parseFloat(fader.value));
+      checkActiveLesson();
     });
 
     // Jog Wheel Scratch / Scrub
@@ -370,6 +408,10 @@ function bindHardwareControls() {
       lastX = e.clientX;
       engine.decks[deckId].jogScratch(dx * 0.014);
       state.jogAngle[deckId] += dx * 1.4;
+      if (Math.abs(dx) > 1) {
+        state.lessonActions.scratched += 1;
+        checkActiveLesson();
+      }
     });
     window.addEventListener('mouseup', () => { jogDrag = false; });
 
@@ -395,6 +437,8 @@ function bindHardwareControls() {
       btn.addEventListener('mousedown', () => {
         engine.ensureResumed();
         engine.decks[deckId].setNudge(factor);
+        state.lessonActions.nudged = true;
+        checkActiveLesson();
       });
       const release = () => engine.decks[deckId].setNudge(1.0);
       btn.addEventListener('mouseup', release);
@@ -419,16 +463,23 @@ function bindHardwareControls() {
         document.getElementById(`sync-${deckId}`).classList.remove('active');
       } else if (action === 'loop') {
         deck.setBeatLoop(parseFloat(btn.dataset.beats) || 4);
+        if (deckId === 1 && deck.loopActive) state.lessonActions.loopStarted1 = true;
         renderPerformancePads(deckId);
+        checkActiveLesson();
       } else if (action === 'loop-half') {
-        if (deck.loopActive && deck.loopBeats > 0.25) deck.setBeatLoop(deck.loopBeats / 2);
+        if (deck.loopActive && deck.loopBeats > 0.25) {
+          deck.setBeatLoop(deck.loopBeats / 2);
+          if (deckId === 1) state.lessonActions.loopHalved1 = true;
+        }
         renderPerformancePads(deckId);
+        checkActiveLesson();
       } else if (action === 'loop-double') {
         if (deck.loopActive && deck.loopBeats < 16) deck.setBeatLoop(deck.loopBeats * 2);
         renderPerformancePads(deckId);
       } else if (action === 'loop-exit') {
         deck.exitLoop();
         renderPerformancePads(deckId);
+        checkActiveLesson();
       }
     });
   });
@@ -441,6 +492,7 @@ function bindHardwareControls() {
       btn.parentElement.querySelectorAll('.pad-mode-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       renderPerformancePads(deckId);
+      checkActiveLesson();
     });
   });
 
@@ -495,6 +547,7 @@ function bindHardwareControls() {
     const next = !engine.beatFxOn;
     engine.updateBeatFx({ on: next });
     fxOnBtn.classList.toggle('active', next);
+    checkActiveLesson();
   });
 }
 
@@ -524,11 +577,11 @@ function renderPerformancePads(deckId) {
         const wasSet = deck.hotCues[i] !== null;
         deck.triggerHotCue(i, e.shiftKey);
         if (wasSet && !e.shiftKey) {
-          state.hotCueJumped = true;
-          checkActiveLesson();
+          state.lessonActions.hotCueJumped = true;
         }
         renderPerformancePads(deckId);
         drawOverviewWaveform(deckId);
+        checkActiveLesson();
       });
     } else if (mode === 'loop') {
       pad.dataset.guide = 'beat-loop';
@@ -555,6 +608,8 @@ function renderPerformancePads(deckId) {
         engine.ensureResumed();
         deck.setPadFx(fx.id, true);
         pad.classList.add('active-fx');
+        state.lessonActions.padFxUsed = true;
+        checkActiveLesson();
       });
       const release = () => {
         deck.setPadFx(fx.id, false);
@@ -570,6 +625,8 @@ function renderPerformancePads(deckId) {
       pad.addEventListener('mousedown', () => {
         engine.triggerSample(i);
         pad.classList.add('active-fx');
+        state.lessonActions.samplerTriggered = true;
+        checkActiveLesson();
         setTimeout(() => pad.classList.remove('active-fx'), 180);
       });
     }
@@ -633,6 +690,7 @@ function bindLibraryAndImporter() {
       pill.classList.add('active');
       state.matchMode = pill.dataset.matchMode;
       renderLibrary();
+      checkActiveLesson();
     });
   });
 
@@ -976,36 +1034,109 @@ function bindCoachHover() {
   });
 }
 
+let activeCalloutTarget = null;
+
 function clearLessonHighlights() {
   document.querySelectorAll('.lesson-highlight').forEach((el) => el.classList.remove('lesson-highlight'));
+  activeCalloutTarget = null;
 }
+
+function hideLessonCallout() {
+  const el = document.getElementById('lesson-callout');
+  if (el) el.classList.add('hidden');
+  activeCalloutTarget = null;
+}
+
+function positionLessonCallout() {
+  const callout = document.getElementById('lesson-callout');
+  if (!callout || callout.classList.contains('hidden') || !activeCalloutTarget) return;
+
+  const rect = activeCalloutTarget.getBoundingClientRect();
+  if (rect.width === 0 && rect.height === 0) return;
+
+  const cw = callout.offsetWidth || 260;
+  const ch = callout.offsetHeight || 86;
+  const margin = 14;
+
+  // Prefer placing above target; flip below if near top bar
+  let placeAbove = rect.top > ch + 84;
+  let top = placeAbove ? rect.top - ch - margin : rect.bottom + margin;
+  if (!placeAbove && top + ch > window.innerHeight - 10) {
+    top = Math.max(64, window.innerHeight - ch - 10);
+  }
+
+  const targetCenterX = rect.left + rect.width / 2;
+  let left = targetCenterX - cw / 2;
+  left = Math.max(12, Math.min(window.innerWidth - cw - 12, left));
+
+  callout.style.top = `${Math.round(top)}px`;
+  callout.style.left = `${Math.round(left)}px`;
+  callout.classList.toggle('pos-top', placeAbove);
+  callout.classList.toggle('pos-bottom', !placeAbove);
+
+  const arrow = document.getElementById('callout-arrow');
+  if (arrow) {
+    const arrowLeft = Math.max(18, Math.min(cw - 24, targetCenterX - left - 6));
+    arrow.style.left = `${Math.round(arrowLeft)}px`;
+  }
+}
+
+function showLessonCallout(step, stepIdx, totalSteps, shouldScroll = false) {
+  clearLessonHighlights();
+  const target = step.selector ? document.querySelector(step.selector) : null;
+  if (!target) {
+    hideLessonCallout();
+    return;
+  }
+
+  target.classList.add('lesson-highlight');
+  activeCalloutTarget = target;
+
+  const callout = document.getElementById('lesson-callout');
+  document.getElementById('callout-step-pill').textContent = totalSteps > 1 ? `STEP ${stepIdx + 1}/${totalSteps}` : '👉 여기!';
+  document.getElementById('callout-title').textContent = step.bubbleTitle;
+  document.getElementById('callout-text').textContent = step.bubbleText;
+  callout.classList.remove('hidden');
+
+  if (shouldScroll) {
+    const r = target.getBoundingClientRect();
+    if (r.top < 75 || r.bottom > window.innerHeight - 30) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+  requestAnimationFrame(positionLessonCallout);
+}
+
+window.addEventListener('scroll', positionLessonCallout, { passive: true });
+window.addEventListener('resize', positionLessonCallout, { passive: true });
 
 function startLesson(idx) {
   clearLessonHighlights();
+  hideLessonCallout();
+  resetLessonActions();
+  state.activeLessonStepIdx = -1;
+
   if (idx === null || idx < 0 || idx >= ACADEMY_LESSONS.length) {
     state.activeLessonIdx = null;
     document.getElementById('coach-dock').classList.remove('lesson-active');
     document.getElementById('btn-start-lesson').classList.remove('hidden');
     document.getElementById('btn-next-lesson').classList.add('hidden');
+    document.getElementById('btn-exit-lesson').classList.add('hidden');
     return;
   }
 
   state.activeLessonIdx = idx;
   const lesson = ACADEMY_LESSONS[idx];
+  const tierMeta = LESSON_TIERS[lesson.tier];
   const dock = document.getElementById('coach-dock');
   dock.classList.add('lesson-active');
 
-  document.getElementById('coach-badge').textContent = `LESSON ${lesson.step} / ${ACADEMY_LESSONS.length}`;
+  document.getElementById('coach-badge').textContent = `${tierMeta.icon} ${tierMeta.badge} ${lesson.num}/5`;
   document.getElementById('coach-title').textContent = lesson.title;
   document.getElementById('coach-desc').textContent = lesson.coachIntro;
-  document.getElementById('coach-tip').innerHTML = `🎯 <strong>미션 목표:</strong> ${lesson.goal}`;
   document.getElementById('btn-start-lesson').classList.add('hidden');
   document.getElementById('btn-next-lesson').classList.add('hidden');
-
-  if (lesson.highlightSelector) {
-    const target = document.querySelector(lesson.highlightSelector);
-    if (target) target.classList.add('lesson-highlight');
-  }
+  document.getElementById('btn-exit-lesson').classList.remove('hidden');
 
   document.getElementById('lessons-modal').classList.add('hidden');
   checkActiveLesson();
@@ -1017,49 +1148,94 @@ function checkActiveLesson() {
   const d1 = engine.decks[1];
   const d2 = engine.decks[2];
 
+  // Update compound milestone flags
+  if (!engine.smartFader && Math.abs(engine.crossfader) <= 0.35 && (d2?.eqLow ?? 0) <= -0.6) {
+    state.lessonActions.bassSwapPrepared = true;
+  }
+  if (engine.smartCfx && (d1?.cfxValue ?? 0) >= 0.4) {
+    state.lessonActions.cfxBuildDone = true;
+  }
+
   const snapshot = {
     deck1Track: d1?.track,
     deck1Playing: Boolean(d1?.isPlaying),
     deck1EqLow: d1?.eqLow ?? 0,
     deck1Cfx: d1?.cfxValue ?? 0,
+    deck1Fader: d1?.fader ?? 0.85,
+    deck1LoopActive: Boolean(d1?.loopActive),
     deck2Track: d2?.track,
     deck2Playing: Boolean(d2?.isPlaying),
     deck2Sync: Boolean(d2?.syncEnabled),
+    deck2EqLow: d2?.eqLow ?? 0,
     deck2Cfx: d2?.cfxValue ?? 0,
+    deck2TempoPct: d2?.tempoPercent ?? 0,
     smartFader: engine.smartFader,
     smartCfx: engine.smartCfx,
+    beatFxOn: engine.beatFxOn,
     crossfader: engine.crossfader,
-    hotCueJumped: state.hotCueJumped,
+    matchMode: state.matchMode,
+    padMode1: state.padMode[1],
+    actions: {
+      ...state.lessonActions,
+      hotCueCount: d1 ? d1.hotCues.filter((c) => c !== null).length : 0,
+    },
   };
 
-  if (lesson.checkComplete(snapshot)) {
+  // Find first incomplete step in this lesson
+  const nextStepIdx = lesson.steps.findIndex((st) => !st.done(snapshot));
+
+  if (nextStepIdx === -1) {
+    // All steps completed!
     state.completedLessons.add(lesson.id);
     clearLessonHighlights();
-    document.getElementById('coach-badge').textContent = `✅ LESSON ${lesson.step} 완료!`;
-    document.getElementById('coach-tip').innerHTML = `🎉 <strong>마스터 코치 칭찬:</strong> ${lesson.completeMsg}`;
+    hideLessonCallout();
+    state.activeLessonStepIdx = lesson.steps.length;
+
+    const tierMeta = LESSON_TIERS[lesson.tier];
+    document.getElementById('coach-badge').textContent = `✅ ${tierMeta.badge} ${lesson.num}강 완료!`;
+    document.getElementById('coach-tip').innerHTML = `🎉 <strong>마스터 코치:</strong> ${lesson.completeMsg}`;
 
     const nextBtn = document.getElementById('btn-next-lesson');
     nextBtn.classList.remove('hidden');
-    nextBtn.textContent = state.activeLessonIdx < ACADEMY_LESSONS.length - 1 ? '다음 레슨으로 →' : '🎓 레슨 종료 (자유 디제잉)';
+    nextBtn.textContent = state.activeLessonIdx < ACADEMY_LESSONS.length - 1 ? '다음 레슨으로 →' : '🏆 전 과정 졸업 (자유 디제잉)';
     updateLessonsUI();
+  } else {
+    const step = lesson.steps[nextStepIdx];
+    document.getElementById('coach-tip').innerHTML =
+      `🎯 <strong>현재 미션 (${nextStepIdx + 1}/${lesson.steps.length}):</strong> ${step.bubbleTitle} — ${step.bubbleText}`;
+
+    const stepChanged = state.activeLessonStepIdx !== nextStepIdx;
+    state.activeLessonStepIdx = nextStepIdx;
+    showLessonCallout(step, nextStepIdx, lesson.steps.length, stepChanged);
   }
 }
 
 function updateLessonsUI() {
-  document.getElementById('btn-lessons').innerHTML = `<span>📘 입문 레슨 (${state.completedLessons.size}/${ACADEMY_LESSONS.length})</span>`;
+  document.getElementById('btn-lessons').innerHTML =
+    `<span>📘 레슨 커리큘럼 (${state.completedLessons.size}/${ACADEMY_LESSONS.length})</span>`;
 
+  // Per-tier counts
+  ['beginner', 'intermediate', 'advanced'].forEach((tier) => {
+    const tierLessons = ACADEMY_LESSONS.filter((l) => l.tier === tier);
+    const doneCount = tierLessons.filter((l) => state.completedLessons.has(l.id)).length;
+    const countEl = document.getElementById(`tier-count-${tier}`);
+    if (countEl) countEl.textContent = `${doneCount}/${tierLessons.length}`;
+  });
+
+  // Render active tier lessons
   const list = document.getElementById('lessons-list');
   list.innerHTML = '';
   ACADEMY_LESSONS.forEach((lesson, idx) => {
+    if (lesson.tier !== state.activeTierTab) return;
     const done = state.completedLessons.has(lesson.id);
     const item = document.createElement('div');
     item.className = `lesson-item ${done ? 'completed' : ''}`;
     item.innerHTML = `
       <div>
         <h4>${lesson.title}</h4>
-        <p>${lesson.goal}</p>
+        <p>${lesson.coachIntro}</p>
       </div>
-      <span class="lesson-status ${done ? 'd1' : 'dim'}">${done ? '✅ 완료' : '시작 →'}</span>
+      <span class="lesson-status ${done ? 'd1' : 'dim'}">${done ? '✅ 완료' : `${lesson.steps.length}단계 · 시작 →`}</span>
     `;
     item.addEventListener('click', () => startLesson(idx));
     list.appendChild(item);
@@ -1093,12 +1269,23 @@ function bindTopBar() {
   });
 
   document.getElementById('btn-start-lesson').addEventListener('click', () => startLesson(0));
+  document.getElementById('btn-exit-lesson').addEventListener('click', () => startLesson(null));
   document.getElementById('btn-next-lesson').addEventListener('click', () => {
     if (state.activeLessonIdx < ACADEMY_LESSONS.length - 1) {
       startLesson(state.activeLessonIdx + 1);
     } else {
       startLesson(null);
     }
+  });
+
+  // Lesson Tier Tabs (Beginner / Intermediate / Advanced)
+  document.querySelectorAll('#lesson-tier-tabs .tier-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('#lesson-tier-tabs .tier-tab').forEach((t) => t.classList.remove('active'));
+      tab.classList.add('active');
+      state.activeTierTab = tab.dataset.tier;
+      updateLessonsUI();
+    });
   });
 
   // Web MIDI Connection
