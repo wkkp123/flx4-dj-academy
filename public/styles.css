@@ -309,16 +309,19 @@ body {
 .mini-btn.primary { background: var(--d1); color: #051018; border-color: var(--d1); }
 .mini-btn.success { background: var(--green); color: #04150d; border-color: var(--green); }
 
-/* Highlight Pulse for Guided Lessons */
+/* Highlight Pulse for Guided Lessons (never override transform on rotated sliders) */
 .lesson-highlight {
-  animation: lessonPulse 1.1s infinite ease-in-out !important;
-  box-shadow: 0 0 0 3px var(--green), 0 0 22px var(--green) !important;
+  animation: lessonPulse 1.15s infinite ease-in-out !important;
   position: relative;
   z-index: 10;
 }
 @keyframes lessonPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
+  0%, 100% {
+    box-shadow: 0 0 0 3px var(--green), 0 0 14px rgba(34, 229, 138, 0.75);
+  }
+  50% {
+    box-shadow: 0 0 0 5px var(--green), 0 0 28px rgba(34, 229, 138, 1);
+  }
 }
 
 /* SECTION 3: Authentic Pioneer DDJ-FLX4 Chassis */
