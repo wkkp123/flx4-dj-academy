@@ -9,6 +9,7 @@ import { analyzeAudioBuffer, computeTrackMatch } from './analyzer.js';
 import { DEMO_TRACK_SPECS, generateDemoBuffer } from './demo-tracks.js';
 import { MENTOR_GUIDES, ACADEMY_LESSONS, LESSON_TIERS } from './mentor.js';
 import { FLX4MidiController } from './midi.js';
+import { ProDemoPerformer } from './demo-performer.js';
 
 const engine = new FLX4AudioEngine();
 
@@ -1136,7 +1137,91 @@ function showLessonCallout(step, stepIdx, totalSteps, shouldScroll = false) {
 window.addEventListener('scroll', positionLessonCallout, { passive: true });
 window.addEventListener('resize', positionLessonCallout, { passive: true });
 
+function setCrossfaderUI(val) {
+  engine.setCrossfader(val);
+  const el = document.getElementById('crossfader');
+  if (el) el.value = String(val);
+}
+
+function setFaderUI(deckId, val) {
+  engine.decks[deckId]?.setFader(val);
+  const el = document.getElementById(`fader-${deckId}`);
+  if (el) el.value = String(val);
+}
+
+function setTempoUI(deckId, pct) {
+  engine.decks[deckId]?.setTempoPercent(pct);
+  const el = document.getElementById(`tempo-${deckId}`);
+  if (el) el.value = pct.toFixed(1);
+}
+
+function setSmartFaderUI(enabled) {
+  engine.setSmartFader(enabled);
+  document.getElementById('btn-smart-fader')?.classList.toggle('active', enabled);
+  document.getElementById('xf-smart-tag')?.classList.toggle('hidden', !enabled);
+}
+
+function setSmartCfxUI(enabled) {
+  engine.setSmartCfx(enabled);
+  document.getElementById('btn-smart-cfx')?.classList.toggle('active', enabled);
+}
+
+function setBeatFxUI(opts) {
+  engine.updateBeatFx(opts);
+  if (opts.type) {
+    const sel = document.getElementById('beat-fx-type');
+    if (sel) sel.value = opts.type;
+  }
+  if (opts.on !== undefined) {
+    document.getElementById('btn-beat-fx-on')?.classList.toggle('active', opts.on);
+  }
+}
+
+function setPadModeUI(deckId, mode) {
+  state.padMode[deckId] = mode;
+  document.querySelectorAll(`.pad-mode-btn[data-deck="${deckId}"]`).forEach((b) => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  renderPerformancePads(deckId);
+}
+
+const demoPerformer = new ProDemoPerformer({
+  engine,
+  state,
+  loadTrackToDeck,
+  applyKnobParam,
+  setPadMode: setPadModeUI,
+  renderPerformancePads,
+  renderLibrary,
+  setCrossfaderUI,
+  setFaderUI,
+  setTempoUI,
+  setSmartFaderUI,
+  setSmartCfxUI,
+  setBeatFxUI,
+  onNarration: (text) => {
+    document.getElementById('coach-badge').textContent = '🎬 PRO DJ LIVE DEMO';
+    document.getElementById('coach-tip').innerHTML = `<strong>${text}</strong>`;
+  },
+  onFinish: (wasCancelled) => {
+    const dock = document.getElementById('coach-dock');
+    dock.classList.remove('demo-running');
+    document.getElementById('btn-stop-demo').classList.add('hidden');
+    if (state.activeLessonIdx !== null) {
+      document.getElementById('btn-watch-demo').classList.remove('hidden');
+      resetLessonActions();
+      state.activeLessonStepIdx = -1;
+      checkActiveLesson();
+      if (!wasCancelled) {
+        const tipEl = document.getElementById('coach-tip');
+        tipEl.innerHTML = `✨ <strong>시연 끝! 이제 네 차례야:</strong> ${tipEl.innerHTML}`;
+      }
+    }
+  },
+});
+
 function startLesson(idx) {
+  if (demoPerformer.isRunning()) demoPerformer.stop();
   clearLessonHighlights();
   hideLessonCallout();
   resetLessonActions();
@@ -1144,8 +1229,10 @@ function startLesson(idx) {
 
   if (idx === null || idx < 0 || idx >= ACADEMY_LESSONS.length) {
     state.activeLessonIdx = null;
-    document.getElementById('coach-dock').classList.remove('lesson-active');
+    document.getElementById('coach-dock').classList.remove('lesson-active', 'demo-running');
     document.getElementById('btn-start-lesson').classList.remove('hidden');
+    document.getElementById('btn-watch-demo').classList.add('hidden');
+    document.getElementById('btn-stop-demo').classList.add('hidden');
     document.getElementById('btn-next-lesson').classList.add('hidden');
     document.getElementById('btn-exit-lesson').classList.add('hidden');
     return;
@@ -1161,6 +1248,8 @@ function startLesson(idx) {
   document.getElementById('coach-title').textContent = lesson.title;
   document.getElementById('coach-desc').textContent = lesson.coachIntro;
   document.getElementById('btn-start-lesson').classList.add('hidden');
+  document.getElementById('btn-watch-demo').classList.remove('hidden');
+  document.getElementById('btn-stop-demo').classList.add('hidden');
   document.getElementById('btn-next-lesson').classList.add('hidden');
   document.getElementById('btn-exit-lesson').classList.remove('hidden');
 
@@ -1169,7 +1258,7 @@ function startLesson(idx) {
 }
 
 function checkActiveLesson() {
-  if (state.activeLessonIdx === null) return;
+  if (state.activeLessonIdx === null || demoPerformer.isRunning()) return;
   const lesson = ACADEMY_LESSONS[state.activeLessonIdx];
   const d1 = engine.decks[1];
   const d2 = engine.decks[2];
@@ -1296,6 +1385,19 @@ function bindTopBar() {
 
   document.getElementById('btn-start-lesson').addEventListener('click', () => startLesson(0));
   document.getElementById('btn-exit-lesson').addEventListener('click', () => startLesson(null));
+  document.getElementById('btn-watch-demo').addEventListener('click', () => {
+    if (state.activeLessonIdx === null) return;
+    const lesson = ACADEMY_LESSONS[state.activeLessonIdx];
+    clearLessonHighlights();
+    hideLessonCallout();
+    document.getElementById('coach-dock').classList.add('demo-running');
+    document.getElementById('btn-watch-demo').classList.add('hidden');
+    document.getElementById('btn-stop-demo').classList.remove('hidden');
+    demoPerformer.playLessonDemo(lesson.id);
+  });
+  document.getElementById('btn-stop-demo').addEventListener('click', () => {
+    demoPerformer.stop();
+  });
   document.getElementById('btn-next-lesson').addEventListener('click', () => {
     if (state.activeLessonIdx < ACADEMY_LESSONS.length - 1) {
       startLesson(state.activeLessonIdx + 1);

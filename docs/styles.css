@@ -308,6 +308,23 @@ body {
 }
 .mini-btn.primary { background: var(--d1); color: #051018; border-color: var(--d1); }
 .mini-btn.success { background: var(--green); color: #04150d; border-color: var(--green); }
+.mini-btn.demo { background: linear-gradient(135deg, #a855f7, #ec4899); color: #ffffff; border-color: #c084fc; }
+.mini-btn.danger { background: rgba(255, 59, 92, 0.2); color: #fda4af; border-color: var(--red); }
+
+/* Pro Ghost Hand Live Demo Glow */
+.demo-ghost-active {
+  box-shadow: 0 0 0 4px #c084fc, 0 0 28px rgba(168, 85, 247, 0.95) !important;
+  position: relative;
+  z-index: 15;
+}
+.coach-dock.demo-running {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(236, 72, 153, 0.14));
+  border-color: #c084fc;
+}
+.coach-dock.demo-running .coach-tag {
+  background: #c084fc;
+  color: #160524;
+}
 
 /* Highlight Pulse for Guided Lessons (never override transform on rotated sliders) */
 .lesson-highlight {
